@@ -1472,8 +1472,7 @@ Expected: ~${expectedPerLeaf.toFixed(1)} per leaf (uniform target)
 χ² goodness-of-fit vs. uniform: ${chiSq.toFixed(2)}  (df=${degreesOfFreedom}, critical=${criticalValue} at α=0.05)
 Verdict: ${verdict}
 
-Each bar shows relative frequency. With more accesses, bars converge.
-Path ORAM predicts independent uniform paths; this test reports only what this sample supports.</div></div>`;
+Each bar shows the fraction of visits to one leaf. The histogram drops the order of the visits. A repeating cycle through all leaves can give perfectly even bars. This test measures how closely the counts fit a uniform distribution; independence is a separate property.</div></div>`;
 
   $('advStatus').textContent = `Done. ${accessHistory.length} total accesses. ${verdict}`;
   setDisabled('advRunBtn', false);
