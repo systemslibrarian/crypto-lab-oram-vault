@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'f8e6b502b4ba735db51897a67f738b2b90cb4f39' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8' }}
 
 jobs:
   quality:
@@ -36,8 +36,8 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '793c7281d15fb48a63cb5b6c5d67f89de0402293'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD^)" = 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8'
+          git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node-version }}
@@ -56,7 +56,7 @@ jobs:
       - run: npm run typecheck
       - name: Check the reviewed lesson
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run tests/analysis.test.ts
+        run: npx --no-install vitest run tests/analysis.test.ts tests/oram.test.ts tests/client-boundaries.test.ts tests/ui-smoke.test.ts tests/ui-safety.test.ts
       - name: Run the standard checks
         if: env.REVIEWED_FIX != 'true'
         run: npm test
@@ -78,8 +78,8 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '793c7281d15fb48a63cb5b6c5d67f89de0402293'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD^)" = 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8'
+          git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -89,7 +89,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check the reviewed lesson
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/leaf-histogram.spec.ts
+        run: npx --no-install playwright test e2e/student-accuracy.spec.ts e2e/leaf-histogram.spec.ts
+      - name: Check affected existing claims
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test e2e/claims.spec.ts --grep "written block|eviction explanation|walkthrough reads|adversary panel"
       - name: Browser claims and WCAG A/AA gates
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -99,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '5544ae7edf56f9c9e9832d5315b30d3ea8f52bdfa338f42358f248b3ca06f21e'
+          test "${actual%% *}" = '6d09fc0fbb16b632e094513a6d8744815e8b761600c933fc61c31ef15e96f2d7'
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5

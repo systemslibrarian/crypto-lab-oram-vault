@@ -88,6 +88,11 @@ function cryptoRandInt(max: number): number {
 }
 
 function textToBytes(s: string): Uint8Array {
+  if (s.endsWith('\0')) {
+    throw new RangeError(
+      'Block text may not end with U+0000 because the fixed-size block uses zero padding.',
+    );
+  }
   const enc = new TextEncoder();
   const bytes = enc.encode(s);
   if (bytes.length > 32) {
@@ -99,7 +104,9 @@ function textToBytes(s: string): Uint8Array {
 }
 
 function bytesToText(b: Uint8Array): string {
-  const dec = new TextDecoder();
+  // `ignoreBOM: true` means a leading UTF-8 BOM is decoded as the user's
+  // U+FEFF character instead of being consumed as an encoding signature.
+  const dec = new TextDecoder('utf-8', { ignoreBOM: true });
   const text = dec.decode(b);
   return text.replace(/\0+$/, '') || '(empty)';
 }
@@ -258,6 +265,7 @@ function exhibit1(): string {
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
 
   <div class="stats-row" id="treeStats" aria-live="polite"></div>
+  <p class="section-note" id="stashPeakScope"><strong>Stash metric:</strong> the displayed peak is temporary occupancy immediately after a path is loaded and before write-back. This in-memory lesson enforces no finite stash capacity; the paper's persistent post-write-back stash and overflow threshold are different quantities.</p>
 
   <div class="two-col">
     <div class="card panel-server">
@@ -899,7 +907,7 @@ function updateTreeStats(containerId: string): void {
     <div class="stat"><span class="stat-label">Server Reads</span><span class="stat-value server-color">${stats.totalReads}</span></div>
     <div class="stat"><span class="stat-label">Server Writes</span><span class="stat-value server-color">${stats.totalWrites}</span></div>
     <div class="stat"><span class="stat-label">Stash Size</span><span class="stat-value stash-color">${getStashSize(client)}</span></div>
-    <div class="stat"><span class="stat-label">Observed Stash Peak</span><span class="stat-value stash-color" title="Highest stash occupancy observed during live accesses; setup staging is excluded.">${peak}</span></div>
+    <div class="stat"><span class="stat-label">Transient Pre-eviction Peak</span><span class="stat-value stash-color" title="Highest temporary stash occupancy after path loading and before write-back; setup staging is excluded.">${peak}</span></div>
     <div class="stat"><span class="stat-label">Tree Height L</span><span class="stat-value">${L}</span></div>
     <div class="stat"><span class="stat-label">Blocks N</span><span class="stat-value">${N}</span></div>
   `;
@@ -915,6 +923,24 @@ interface RemapNarration {
   newLeaf: number;
 }
 let lastRemap: RemapNarration | null = null;
+
+function describePostAccessLocation(
+  oram: ORAMClient,
+  blockId: number,
+  writeBackLeaf: number,
+  assignedLeaf: number,
+): string {
+  if (oram.stash.has(blockId)) {
+    return 'It remains in the client stash after write-back; that is a valid Path ORAM outcome.';
+  }
+  const { perLevel } = reconstructPathPlacement(oram, writeBackLeaf);
+  const level = perLevel.findIndex((ids) => ids.includes(blockId));
+  const bucketId = getPathBucketIds(writeBackLeaf)[level];
+  if (level >= 0 && bucketId !== undefined) {
+    return `It was written to bucket B${bucketId} on that old path, which is shared with assigned leaf ${assignedLeaf}.`;
+  }
+  return 'Its post-access location could not be reconstructed, so no bucket claim is made.';
+}
 
 /**
  * Live position-map panel: block → leaf for every block, with the just-accessed
@@ -944,7 +970,7 @@ function renderPositionMap(focusBlock: number | null): void {
 
   const caption =
     lastRemap !== null && focusBlock !== null
-      ? `Block ${focusBlock} was just re-randomised in the map: leaf ${lastRemap.oldLeaf} → leaf ${lastRemap.newLeaf}. The server saw a read+write of path ${lastRemap.oldLeaf}; the block physically settled back on that path (at a bucket it shares with leaf ${lastRemap.newLeaf}). Its NEXT access will read path ${lastRemap.newLeaf} — an uncorrelated path — so the server can't link the two accesses to one logical block.`
+      ? `Block ${focusBlock} was just re-randomised in the map: leaf ${lastRemap.oldLeaf} → leaf ${lastRemap.newLeaf}. The server saw a read+write of path ${lastRemap.oldLeaf}. ${describePostAccessLocation(client, focusBlock, lastRemap.oldLeaf, lastRemap.newLeaf)} Its NEXT access will read path ${lastRemap.newLeaf} — an uncorrelated path — so the server can't link the two accesses to one logical block.`
       : 'block → leaf. The client keeps this map private; the server never sees it. Run an access to watch a row re-randomise.';
 
   el.innerHTML = `
@@ -1053,12 +1079,10 @@ function renderEvictionInvariant(highlightLeaf: number | null, focusBlock: numbe
  * Shared post-access rendering + the "watch the block move" narration.
  *
  * The honest Path ORAM motion: the client reads the OLD path P(oldLeaf), remaps
- * the block to newLeaf, then evicts along P(oldLeaf). The block therefore settles
- * back into P(oldLeaf) — at the deepest bucket shared by oldLeaf and newLeaf —
- * NOT onto the full new path yet. Its position-map entry now points to newLeaf,
- * so its *next* access will read an uncorrelated path. We show exactly that:
- * highlight the old path (where the block physically is), pulse the block's chip
- * in its real landing bucket, and re-randomise its row in the position map.
+ * the block to newLeaf, then evicts along P(oldLeaf). The block may be written to
+ * an eligible bucket on P(oldLeaf), or remain in the stash if no eligible bucket
+ * has room. Its position-map entry now points to newLeaf, so its *next* access
+ * will read an uncorrelated path. We show the actual post-access location.
  */
 function afterAccess(blockId: number, oldLeaf: number): void {
   if (!client) return;
@@ -1066,8 +1090,8 @@ function afterAccess(blockId: number, oldLeaf: number): void {
   lastRemap = { block: blockId, oldLeaf, newLeaf };
   lastAccessedLeaf = oldLeaf;
 
-  // Highlight P(oldLeaf) — the path the server just saw and where the block now
-  // rests — and pulse the block's chip in its actual landing bucket.
+  // Highlight P(oldLeaf), the path the server just saw. If the block was evicted,
+  // its actual landing bucket is highlighted; otherwise the stash shows it.
   renderBothTrees(oldLeaf, blockId);
   updateTreeStats('treeStats');
   renderStash('stashDisplay');
@@ -1317,7 +1341,7 @@ async function advanceWalkStep(): Promise<void> {
         $('stepDetail6').textContent =
           walkOp === 'read' ? `Returned: "${displayData}"` : 'Written successfully.';
         appendWalkLog(`[Step 7] Client: return result to user. New position[5] = leaf ${actualNewLeaf}`);
-        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = "${displayData}"` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}; this access wrote it to the old path at a bucket shared with that new leaf.`;
+        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = "${displayData}"` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(walkClient, 5, walkOldLeaf, actualNewLeaf)}`;
         setDisabled('walkNextBtn', true);
       } catch (e) {
         if (e instanceof StaleVaultError) {
@@ -1393,6 +1417,7 @@ async function initAdv(): Promise<void> {
     setDisabled('advClearBtn', false);
     $('advServerLog').innerHTML = '';
     $('advClientLog').innerHTML = '';
+    $('advAnalysis').innerHTML = '<p style="color:var(--text2)">New sample initialized; no histogram or verdict yet.</p>';
     accessHistory.length = 0;
   } catch (e) {
     $('advStatus').textContent = `Error: ${e}`;

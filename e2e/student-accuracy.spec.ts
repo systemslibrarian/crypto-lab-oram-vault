@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const READY = { timeout: 20_000 };
+
+async function initializeTree(page: Page): Promise<void> {
+  await page.locator('#tab1').click();
+  await page.locator('#initBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('Initialized:', READY);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('.');
+});
+
+test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailing NUL', async ({ page }) => {
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('0');
+
+  await page.locator('#blockValueInput').fill('\uFEFFA');
+  await page.locator('#writeBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('WRITE(block 0', READY);
+  await page.locator('#readBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('READ(block 0) = "\uFEFFA"', READY);
+
+  const serverReads = page
+    .locator('#treeStats .stat')
+    .filter({ hasText: 'Server Reads' })
+    .locator('.stat-value');
+  const readsBefore = await serverReads.innerText();
+  await page.locator('#blockValueInput').evaluate((input) => {
+    (input as HTMLInputElement).value = 'A\0';
+  });
+  await page.locator('#writeBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('may not end with U+0000');
+  await expect(serverReads).toHaveText(readsBefore);
+});
+
+test('successful adversary reinitialization retires the prior sample and verdict', async ({ page }) => {
+  await page.locator('#tab3').click();
+  await page.locator('#advInitBtn').click();
+  await expect(page.locator('#advStatus')).toContainText('Initialized.');
+  await page.locator('#advRunBtn').click();
+  await expect(page.locator('#advAnalysis')).toContainText('goodness-of-fit', READY);
+
+  await page.locator('#advInitBtn').click();
+  await expect(page.locator('#advStatus')).toContainText('Initialized.');
+  await expect(page.locator('#advServerLog .access-row')).toHaveCount(0);
+  await expect(page.locator('#advClientLog .access-row')).toHaveCount(0);
+  await expect(page.locator('#advAnalysis')).toHaveText(
+    'New sample initialized; no histogram or verdict yet.',
+  );
+});
+
+test('post-access narration reports the actual bucket or the valid stash outcome', async ({ page }) => {
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('5');
+  await page.locator('#blockValueInput').fill('location witness');
+  await page.locator('#writeBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('WRITE(block 5', READY);
+
+  const caption = await page.locator('#positionMap .pm-caption').innerText();
+  const inStash = await page
+    .locator('#stashDisplay .stash-block')
+    .filter({ hasText: /^B5:/ })
+    .count();
+  if (inStash > 0) {
+    expect(caption).toContain('remains in the client stash after write-back');
+  } else {
+    const focused = page.locator('#evictionInvariant .ei-row.ei-focus');
+    await expect(focused).toHaveCount(1);
+    const bucket = /→ B(\d+)/.exec(await focused.innerText())?.[1];
+    expect(bucket).toBeTruthy();
+    expect(caption).toContain(`was written to bucket B${bucket} on that old path`);
+  }
+});
+
+test('the stash statistic names its transient phase and lack of a capacity threshold', async ({ page }) => {
+  await initializeTree(page);
+  await expect(page.locator('#treeStats')).toContainText('Transient Pre-eviction Peak');
+  await expect(page.locator('#stashPeakScope')).toContainText('after a path is loaded and before write-back');
+  await expect(page.locator('#stashPeakScope')).toContainText('enforces no finite stash capacity');
+  await expect(page.locator('#stashPeakScope')).toContainText('persistent post-write-back stash');
+});

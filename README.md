@@ -223,9 +223,12 @@ code runs:
   ids); a READ and a WRITE produce the same API-operation and byte-length footprint; the accessed
   block is re-randomized to a fresh leaf each access; repeatedly hitting one block
   yields a near-uniform path distribution (χ² goodness-of-fit, df=15).
-- **Observed stash occupancy** — the high-water mark stays within the explicit
-  test ceiling across a 1000-access workload (the live demo surfaces this as the
-  "Stash Peak" stat). This is empirical evidence for the configured `Z=4` toy,
+- **Observed transient stash occupancy** — the high-water mark is sampled after
+  a path is loaded and before greedy write-back, then checked against an explicit
+  test ceiling across a 1000-access workload. The live demo labels this as the
+  "Transient Pre-eviction Peak." It is not the paper's persistent post-write-back
+  stash occupancy or an overflow test: this in-memory lesson enforces no finite
+  stash capacity. The result is empirical evidence for the configured `Z=4` toy,
   not the paper's proved exponential tail bound, which is established for `Z=5`.
 - **Bounded hierarchy** — exact table geometry, an RFC 4231 HMAC vector, all-block
   recovery, reference-map workloads, serialization and input boundaries, every-level

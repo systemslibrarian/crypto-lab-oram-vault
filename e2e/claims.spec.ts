@@ -526,7 +526,9 @@ test('the walkthrough reads and writes one path and returns the stored value', a
   );
   expect(log).toContain(`New position[5] = leaf ${newLeaf}`);
   await expect(page.locator('#walkStatus')).toContainText(`map entry is now leaf ${newLeaf}`);
-  await expect(page.locator('#walkStatus')).toContainText('wrote it to the old path');
+  await expect(page.locator('#walkStatus')).toContainText(
+    /(?:remains in the client stash|was written to bucket B\d+ on that old path)/,
+  );
   expect(newLeaf).toBeLessThan(1 << p.L);
 
   // The READ returns exactly what initialization wrote through the same ORAM.
