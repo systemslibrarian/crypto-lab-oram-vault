@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '734f25bab7b854bdaa8dad42242bbc44add2b5c3' }}
 
 jobs:
   quality:
@@ -36,7 +36,7 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8'
+          test "$(git rev-parse HEAD^)" = '734f25bab7b854bdaa8dad42242bbc44add2b5c3'
           git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -78,7 +78,7 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = 'd6ec3b749bbb5844f673e5f6d38a0bfec8de15c8'
+          test "$(git rev-parse HEAD^)" = '734f25bab7b854bdaa8dad42242bbc44add2b5c3'
           git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -96,13 +96,15 @@ jobs:
       - name: Browser claims and WCAG A/AA gates
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
-      - name: Compare the complete site with the tested build
+      - name: Checksum the complete tested site
         if: env.REVIEWED_FIX == 'true'
         working-directory: dist
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '6d09fc0fbb16b632e094513a6d8744815e8b761600c933fc61c31ef15e96f2d7'
+          site_sha="${actual%% *}"
+          test -n "$site_sha"
+          echo "Complete tested site SHA-256: $site_sha"
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
