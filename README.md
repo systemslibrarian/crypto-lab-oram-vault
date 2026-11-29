@@ -32,7 +32,7 @@ The demo presents seven exhibits: the access-pattern attack and side-channel thr
 
 ## What Can Go Wrong
 
-- **Finite-stash failure** remains possible. Its probability depends on bucket size and the provisioned stash capacity; recursion solves the position-map storage problem, not stash overflow.
+- **Stash capacity and occupancy are separate.** A Path ORAM implementation with a provisioned stash can fail if the persistent stash remaining after write-back exceeds that capacity. The probability depends on bucket size and stash capacity. This demo enforces no stash capacity. Its peak measures transient occupancy after loading the path and before eviction. Position-map recursion addresses a separate storage cost.
 - **Timing and termination leakage** remains. This browser code is not constant-time and does not schedule or pad application operations.
 - **Position map is O(N).** For large N, the position map doesn't fit on the client. Recursive ORAM stores it in another ORAM instance.
 - **The bounded hierarchy trades away asymptotic efficiency.** Its 341 slots are about 21.31N, and a rebuild decrypts up to all 16 real blocks into trusted memory. The cited constructions require efficient oblivious hashing/sorting machinery that this table intentionally does not reproduce.

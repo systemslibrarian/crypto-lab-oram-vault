@@ -399,7 +399,7 @@ function exhibit4(): string {
         <tr><td>Per-access reads</td><td>1 block</td><td>Z·(L+1) = ${Z*(L+1)} blocks</td></tr>
         <tr><td>Per-access writes</td><td>1 block</td><td>Z·(L+1) = ${Z*(L+1)} blocks</td></tr>
         <tr><td>Bandwidth overhead</td><td>1×</td><td>~${2*Z*(L+1)}× per access</td></tr>
-        <tr><td>Client storage</td><td>O(1)</td><td>Finite stash (Z=4 evidence is empirical here) + O(N) position map</td></tr>
+        <tr><td>Client storage</td><td>O(1)</td><td>O(N) position map + client stash (this demo enforces no stash capacity)</td></tr>
         <tr><td>Server storage</td><td>O(N)</td><td>O(N) &mdash; ${NUM_BUCKETS} buckets × ${Z} slots = ${NUM_BUCKETS * Z} slots (~${(NUM_BUCKETS * Z / N).toFixed(2)}N here)</td></tr>
         <tr><td>Access pattern leakage</td><td style="color:var(--server)">Full leakage</td><td style="color:var(--stash)">Logical pattern hidden<a href="#caveats" aria-label="See residual leakage caveats" class="caveat-mark" style="color:var(--text2)"></a></td></tr>
         <tr><td>Implementation complexity</td><td>Trivial</td><td>Moderate (16-line pseudocode)</td></tr>
@@ -474,7 +474,7 @@ function exhibit5(): string {
   <div class="two-col">
     <div class="card panel-client">
       <div class="panel-label client">Path ORAM in this lab</div>
-      <p><strong>N=16, Z=4, five tree levels.</strong> Each logical access transfers 20 encrypted slots in and 20 out. The server holds 31 × 4 = 124 slots. Trusted state includes the AES key, a 16-entry position map and a finite stash; recursive position-map traffic is not implemented here.</p>
+      <p><strong>N=16, Z=4, five tree levels.</strong> Each logical access transfers 20 encrypted slots in and 20 out. The server holds 31 × 4 = 124 slots. Trusted state includes the AES key, a 16-entry position map and a client stash with no enforced capacity. Recursive position-map traffic is outside this comparison.</p>
     </div>
     <div class="card panel-client">
       <div class="panel-label client">Bounded hierarchy in this lesson</div>
@@ -1534,7 +1534,7 @@ function renderORAMComparison(result: ORAMComparisonResult): void {
     </div>
     <div class="card">
       <div class="panel-label">Measured state and storage</div>
-      <p>Path: ${result.path.serverSlots} server slots; trusted state includes its AES key, ${result.path.clientPositionEntries} position entries and a finite stash; traffic is ${result.path.fixedRoundTripSlots} slots per access. Hierarchy: ${result.hierarchy.serverSlots} server slots; trusted state includes its AES key, ${result.hierarchy.hashKeys} hash keys, ${result.hierarchy.occupancyBits} occupancy bits, one counter and up to ${result.hierarchy.transientRebuildBlocks} transient rebuild blocks in this run.</p>
+      <p>Path: ${result.path.serverSlots} server slots, ${result.path.fixedRoundTripSlots} slots transferred per access. Trusted state includes its AES key, ${result.path.clientPositionEntries} position entries and a client stash with no enforced capacity. Hierarchy: ${result.hierarchy.serverSlots} server slots. Trusted state includes its AES key, ${result.hierarchy.hashKeys} hash keys, ${result.hierarchy.occupancyBits} occupancy bits, one counter and up to ${result.hierarchy.transientRebuildBlocks} transient rebuild blocks in this run.</p>
     </div>`;
 }
 

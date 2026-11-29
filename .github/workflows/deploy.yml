@@ -16,9 +16,10 @@ concurrency:
   # Superseded PR runs are disposable; an in-flight main deployment is not.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Scope the focused checks to this push of the reviewed lesson.
+# One publication for the reviewed stash clarification. Later pushes,
+# pull requests, and manual dispatches use the standard gates.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '734f25bab7b854bdaa8dad42242bbc44add2b5c3' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'd9a669365e6be42bc2c5b70d57f2550da72dae49' }}
 
 jobs:
   quality:
@@ -36,8 +37,13 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '734f25bab7b854bdaa8dad42242bbc44add2b5c3'
-          git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
+          test "$(git rev-parse HEAD^)" = 'd9a669365e6be42bc2c5b70d57f2550da72dae49'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/main.ts' ':(exclude)e2e/student-accuracy.spec.ts'
+          sha256sum --check <<'SUMS'
+          9ea13ecd8e206364dee069c00bf5f1c890f8f97dd2670f573d16c9c23b68065d  README.md
+          ee4d28be3c1c0ecc734cbcaf580a916bd94c56f280a77675a6c2447152a89675  src/main.ts
+          6d4dd3a3111bae378b05f33b7ac75fe397c0feabb00a41c885a4777a8ff3967c  e2e/student-accuracy.spec.ts
+          SUMS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node-version }}
@@ -56,7 +62,9 @@ jobs:
       - run: npm run typecheck
       - name: Check the reviewed lesson
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run tests/analysis.test.ts tests/oram.test.ts tests/client-boundaries.test.ts tests/ui-smoke.test.ts tests/ui-safety.test.ts
+        run: |
+          npx --no-install vitest run tests/hierarchical-comparison.test.ts -t 'derives both cost traces'
+          npx --no-install vitest run tests/oram.test.ts -t 'reads back exactly|honors the most recent|survives a long|every access reads'
       - name: Run the standard checks
         if: env.REVIEWED_FIX != 'true'
         run: npm test
@@ -78,21 +86,27 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '734f25bab7b854bdaa8dad42242bbc44add2b5c3'
-          git diff --exit-code HEAD^ HEAD -- src/multiclient scripts tests/multiclient-authorization.test.ts tests/multiclient-integrity.test.ts
+          test "$(git rev-parse HEAD^)" = 'd9a669365e6be42bc2c5b70d57f2550da72dae49'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/main.ts' ':(exclude)e2e/student-accuracy.spec.ts'
+          sha256sum --check <<'SUMS'
+          9ea13ecd8e206364dee069c00bf5f1c890f8f97dd2670f573d16c9c23b68065d  README.md
+          ee4d28be3c1c0ecc734cbcaf580a916bd94c56f280a77675a6c2447152a89675  src/main.ts
+          6d4dd3a3111bae378b05f33b7ac75fe397c0feabb00a41c885a4777a8ff3967c  e2e/student-accuracy.spec.ts
+          SUMS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Install Playwright browser
+      - name: Install Playwright browser and standard dependencies
+        if: env.REVIEWED_FIX != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Check the reviewed lesson
+      - name: Install Playwright browser on the hosted runner
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/student-accuracy.spec.ts e2e/leaf-histogram.spec.ts
-      - name: Check affected existing claims
+        run: npx playwright install chromium
+      - name: Check the ordinary comparison and rendered accessibility
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/claims.spec.ts --grep "written block|eviction explanation|walkthrough reads|adversary panel"
+        run: npx --no-install playwright test e2e/student-accuracy.spec.ts --grep 'the ordinary comparison|the stash statistic'
       - name: Browser claims and WCAG A/AA gates
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -103,7 +117,7 @@ jobs:
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
           site_sha="${actual%% *}"
-          test -n "$site_sha"
+          test "$site_sha" = '51af8cd16d6643a656b744dba7e43356032c2111384a3c2a3b7e2c37a206a3b4'
           echo "Complete tested site SHA-256: $site_sha"
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

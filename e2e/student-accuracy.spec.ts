@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const READY = { timeout: 20_000 };
 
@@ -80,4 +81,24 @@ test('the stash statistic names its transient phase and lack of a capacity thres
   await expect(page.locator('#stashPeakScope')).toContainText('after a path is loaded and before write-back');
   await expect(page.locator('#stashPeakScope')).toContainText('enforces no finite stash capacity');
   await expect(page.locator('#stashPeakScope')).toContainText('persistent post-write-back stash');
+});
+
+test('the ordinary comparison describes the demo stash and measures both routes', async ({ page }) => {
+  await page.locator('#tab5').click();
+  await expect(page.locator('#ex5 .panel-client').first()).toContainText('client stash with no enforced capacity');
+  await expect(page.locator('#hierStatus')).toHaveText('Not yet run.');
+  await page.getByRole('button', { name: 'Run same workload through both' }).click();
+
+  const summary = page.locator('#hierSummary');
+  await expect(summary).toContainText('16/16 blocks', READY);
+  await expect(summary).toContainText('124 server slots, 40 slots transferred per access');
+  await expect(summary).toContainText('client stash with no enforced capacity');
+  await expect(summary).toContainText('341 server slots');
+  await expect(page.locator('#hierComparisonBody tr')).toHaveCount(8);
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('#hierSummary')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
