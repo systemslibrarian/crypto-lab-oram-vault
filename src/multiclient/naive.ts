@@ -68,6 +68,13 @@ export const NAIVE_Z = 4;
 export const CLINICIAN_ENTRIES = [0, 1, 2, 3, 4, 5, 6, 7];
 export const BILLING_ENTRIES = [8, 9, 10, 11, 12, 13, 14, 15];
 
+/**
+ * How many times the reader sweeps its own entries looking for somebody else's
+ * block on a path it legitimately read. Measured, not guessed: one sweep comes
+ * up empty in 0.80% of runs (4 of 500) and three sweeps in none of 500.
+ */
+export const NAIVE_EXPOSURE_SWEEPS = 3;
+
 function payload(text: string): Uint8Array {
   const out = new Uint8Array(BLOCK_DATA_SIZE);
   out.set(te.encode(text).slice(0, BLOCK_DATA_SIZE));
@@ -160,22 +167,33 @@ export async function runCrossClientExposure(): Promise<ExposureOutcome> {
 
   let accessed = BILLING_ENTRIES[0] as number;
   const foreign = new Map<number, string>();
-  for (const entry of BILLING_ENTRIES) {
-    accessed = entry;
-    const leaf = billing.positionMap.get(entry);
-    if (leaf === undefined) continue;
-    // Exactly what the access transfers, and exactly what the client does to it.
-    for (const bucket of serverReadPath(leaf)) {
-      for (const encrypted of bucket.blocks) {
-        if (encrypted.ciphertext.length === 0) continue;
-        const block = await decryptBlock(encrypted, billing.key);
-        if (block === null) continue;
-        if (!own.has(block.blockId)) foreign.set(block.blockId, text(block.data));
+  // SWEEP THE READER'S OWN ENTRIES MORE THAN ONCE. Whether a given path holds
+  // one of the clinician's entries is chance, not structure: a single sweep of
+  // all eight billing entries came up empty in 4 of 500 runs (0.80%), which is
+  // a page that teaches nothing once in 125 views and two unit tests that fail
+  // for no reason at the same rate. Every Path ORAM access remaps the entry it
+  // touched to a fresh leaf, so each further sweep draws new paths rather than
+  // re-reading the same ones. Three sweeps: 0 of 500 runs came up empty.
+  // The loop still stops at the first foreign block, so a run that finds one
+  // immediately does exactly what it did before.
+  for (let sweep = 0; sweep < NAIVE_EXPOSURE_SWEEPS && foreign.size === 0; sweep += 1) {
+    for (const entry of BILLING_ENTRIES) {
+      accessed = entry;
+      const leaf = billing.positionMap.get(entry);
+      if (leaf === undefined) continue;
+      // Exactly what the access transfers, and exactly what the client does to it.
+      for (const bucket of serverReadPath(leaf)) {
+        for (const encrypted of bucket.blocks) {
+          if (encrypted.ciphertext.length === 0) continue;
+          const block = await decryptBlock(encrypted, billing.key);
+          if (block === null) continue;
+          if (!own.has(block.blockId)) foreign.set(block.blockId, text(block.data));
+        }
       }
+      // And the access itself completes normally, as an authorised access must.
+      await pathAccess(billing, 'read', entry);
+      if (foreign.size > 0) break;
     }
-    // And the access itself completes normally, as an authorised access must.
-    await pathAccess(billing, 'read', entry);
-    if (foreign.size > 0) break;
   }
 
   const foreignEntriesDecrypted = [...foreign.keys()].sort((a, b) => a - b);

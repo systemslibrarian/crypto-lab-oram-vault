@@ -256,11 +256,17 @@ code runs:
   concurrent write refused, and the update lost when the refusal is lifted; key
   rotation stopping future reads while retracting nothing.
 - **Naive sharing, executed on the existing Path ORAM** — one client decrypts
-  another's plaintext during its own legitimate access; the shipped integrity
+  another's plaintext during its own legitimate accesses; the shipped integrity
   check fires on honest data; and a bounded series of genuine remaps reports
   when two independent position-map copies actually diverge. A remap can select
   the current leaf, so neither the page nor the tests claim that one write must
-  change the numeric leaf.
+  change the numeric leaf. **Nor is the exposure a certainty of any single
+  read**: whether a clinician entry sits on a path billing legitimately reads
+  is chance, measured at 4 empty runs in 500 for one sweep of billing's eight
+  entries, so the reader sweeps three times (0 empty in 500, minimum 1 foreign
+  block) and the page prints "nothing on this run" if it ever still sees none.
+  What is structural is the consequence once a block IS on the path: one shared
+  key means the reader decrypts it.
 - **Multi-client server transcript** — authorized reads and writes plus ordinary
   authorization refusals produce the identical ORAM data-event sequence and slot
   counts across entries and clients; malformed, stale, tampered and concurrent

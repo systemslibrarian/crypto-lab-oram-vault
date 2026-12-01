@@ -1785,9 +1785,11 @@ async function runMcNaive(): Promise<void> {
         `not diverge and this run makes no lost-update claim. ${mcEsc(report.lostUpdate.billingDetail)}</p>`;
     $('mcNaiveResults').innerHTML =
       '<div class="card panel-server"><div class="panel-label server">Cross-client exposure</div>' +
-      `<p>The billing client performed an ordinary authorised read of its own entry ${report.exposure.accessed}. ` +
+      `<p>The billing client performed ordinary authorised reads of its own entries, last of all entry ${report.exposure.accessed}. ` +
       'A Path ORAM read transfers the whole root-to-leaf path, and with one shared key the client ' +
-      `decrypts all of it. It obtained the clinician’s plaintext: ${exposed || 'nothing on this run'}.</p>` +
+      'decrypts all of it. Which of the clinician’s entries happen to sit on a path billing reads is ' +
+      'chance, so it sweeps its own entries until it meets one. ' +
+      `It obtained the clinician’s plaintext: ${exposed || 'nothing on this run'}.</p>` +
       '<p>No attack code is involved. This is the shipped <code>decryptPath</code> doing what it ' +
       'was written to do, with the key the naive deployment handed over.</p></div>' +
       '<div class="card panel-server"><div class="panel-label server">Divergent state</div>' +

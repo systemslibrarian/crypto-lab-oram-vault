@@ -20,7 +20,13 @@ import {
 describe('cross-client plaintext exposure', () => {
   it('hands a second client the first client’s plaintext during a legitimate read', async () => {
     const outcome = await runCrossClientExposure();
-    // Something foreign really was decrypted.
+    // Something foreign really was decrypted. This bound is MEASURED, not
+    // assumed: whether a path holds one of the clinician's entries is chance,
+    // and a single sweep of the reader's eight entries came up empty in 4 of
+    // 500 runs. `runCrossClientExposure` now sweeps three times (0 of 500
+    // empty, minimum 1 foreign block), which is what makes `> 0` safe to
+    // assert here. The exhibit's own page still prints "nothing on this run"
+    // rather than claiming exposure it did not observe.
     expect(outcome.foreignEntriesDecrypted.length).toBeGreaterThan(0);
     // And it belongs to the other client, not to the one doing the reading.
     for (const entry of outcome.foreignEntriesDecrypted) {
@@ -40,6 +46,7 @@ describe('cross-client plaintext exposure', () => {
     // key. Anonymous RAM section 3.1: "all users will have to use the same
     // private key ... However, this allows Eve ... to break privacy".
     const outcome = await runCrossClientExposure();
+    // Same measured bound as above; see the first test in this block.
     expect(outcome.foreignPlaintext.length).toBeGreaterThan(0);
     expect(outcome.foreignPlaintext.every(({ value }) => value.startsWith('clinical-note-'))).toBe(
       true,
