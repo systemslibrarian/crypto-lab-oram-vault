@@ -192,7 +192,21 @@ describe('secrecy', () => {
     // shows going wrong when the inner layer is absent.
     const { store, mallory } = await buildHarness();
     let foreignEnvelopes = 0;
-    for (const index of [8, 9, 10, 11, 8, 9]) {
+    // TWENTY-FOUR ACCESSES, AND THE COUNT IS MEASURED RATHER THAN ASSUMED.
+    // This read `[8, 9, 10, 11, 8, 9]` under a comment claiming she
+    // "necessarily" shares a path with somebody. She does not: 16 entries sit
+    // in 31 buckets and a path is 5 of them, so six paths can miss all twelve
+    // foreign entries. Measured over 600 harnesses, six accesses saw zero
+    // foreign envelopes in 8 of them -- a 1.33% failure rate, which is what
+    // broke CI run 46575747008 and, with it, the mutation gate's clean
+    // baseline. The same measurement over 600 harnesses at twenty-four
+    // accesses: zero zeros, minimum 5, median 18. The assertion below is still
+    // `> 0` rather than `>= 5`, because the claim being tested is that she
+    // meets foreign envelopes at all.
+    for (const index of [
+      8, 9, 10, 11, 8, 9, 10, 11, 8, 9, 10, 11,
+      8, 9, 10, 11, 8, 9, 10, 11, 8, 9, 10, 11,
+    ]) {
       const result = await access(mallory, store, 'read', index);
       foreignEnvelopes += result.envelopesSeen - result.payloadsReadable.length;
       for (const readable of result.payloadsReadable) {
@@ -201,7 +215,6 @@ describe('secrecy', () => {
       }
       expect(result.payloadsReadable).toContain(index);
     }
-    // Over six accesses she necessarily shares a path with somebody.
     expect(foreignEnvelopes).toBeGreaterThan(0);
   });
 
