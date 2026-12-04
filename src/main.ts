@@ -396,9 +396,9 @@ function exhibit4(): string {
         </tr>
       </thead>
       <tbody>
-        <tr><td>Per-access reads</td><td>1 block</td><td>Z·(L+1) = ${Z*(L+1)} blocks</td></tr>
-        <tr><td>Per-access writes</td><td>1 block</td><td>Z·(L+1) = ${Z*(L+1)} blocks</td></tr>
-        <tr><td>Bandwidth overhead</td><td>1×</td><td>~${2*Z*(L+1)}× per access</td></tr>
+        <tr><td>Block slots read per logical access</td><td>1 for a read, 0 for a write</td><td>Z·(L+1) = ${Z * (L + 1)} slots</td></tr>
+        <tr><td>Block slots written per logical access</td><td>0 for a read, 1 for a write</td><td>Z·(L+1) = ${Z * (L + 1)} slots</td></tr>
+        <tr><td>Total block slots per logical access</td><td>1 slot</td><td>${2 * Z * (L + 1)} slots (${2 * Z * (L + 1)}× the one-slot baseline)</td></tr>
         <tr><td>Client storage</td><td>O(1)</td><td>O(N) position map + client stash (this demo enforces no stash capacity)</td></tr>
         <tr><td>Server storage</td><td>O(N)</td><td>O(N) &mdash; ${NUM_BUCKETS} buckets × ${Z} slots = ${NUM_BUCKETS * Z} slots (~${(NUM_BUCKETS * Z / N).toFixed(2)}N here)</td></tr>
         <tr><td>Access pattern leakage</td><td style="color:var(--server)">Full leakage</td><td style="color:var(--stash)">Logical pattern hidden<a href="#caveats" aria-label="See residual leakage caveats" class="caveat-mark" style="color:var(--text2)"></a></td></tr>
@@ -406,6 +406,7 @@ function exhibit4(): string {
       </tbody>
     </table>
   </div>
+  <p>These counts compare transferred block slots for one logical read or write. Bytes depend on the serialized block format. Network round trips depend on how requests are batched.</p>
   <p style="font-size:0.78rem;margin-top:0.4rem"><span aria-hidden="true">*</span> Hidden under a <strong>semi-honest</strong> server: the server sees a uniform, independent path each access, but the <em>number and timing</em> of accesses and rare stash overflow are residual channels. See <a class="footer-link" href="#caveats" id="ex4CaveatsLink">Security Caveats</a> below.</p>
 
   <div class="two-col">

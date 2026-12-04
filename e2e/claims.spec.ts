@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -775,15 +776,18 @@ test('the costs table arithmetic matches the ORAM the demo actually runs', async
   const rows = page.locator('#ex4 table.costs tbody tr');
 
   // Column 0 = metric, column 1 = plain encrypted storage, column 2 = Path ORAM.
-  expect((await rows.nth(0).locator('td').nth(1).innerText()).trim()).toBe('1 block');
+  await expect(rows.nth(0).locator('td').nth(1)).toHaveText('1 for a read, 0 for a write');
+  await expect(rows.nth(1).locator('td').nth(1)).toHaveText('0 for a read, 1 for a write');
   const reads = await rows.nth(0).locator('td').nth(2).innerText();
-  expect(reads.replace(/\s+/g, ' ')).toBe(`Z·(L+1) = ${perAccess} blocks`);
+  expect(reads.replace(/\s+/g, ' ')).toBe(`Z·(L+1) = ${perAccess} slots`);
   const writes = await rows.nth(1).locator('td').nth(2).innerText();
   expect(writes, 'reads and writes per access must be the same full path').toBe(reads);
 
-  // Overhead is one path in plus one path out, relative to a single block.
-  const overhead = await rows.nth(2).locator('td').nth(2).innerText();
-  expect(overhead.replace(/\s+/g, ' ')).toBe(`~${2 * perAccess}× per access`);
+  await expect(rows.nth(2).locator('td').nth(1)).toHaveText('1 slot');
+  await expect(rows.nth(2).locator('td').nth(2)).toHaveText(
+    `${2 * perAccess} slots (${2 * perAccess}× the one-slot baseline)`,
+  );
+  await expect(page.locator('#ex4')).toContainText('Network round trips depend on how requests are batched.');
 
   const storage = (await rows.nth(4).locator('td').nth(2).innerText()).replace(/\s+/g, ' ');
   expect(storage).toContain(`${p.buckets} buckets × ${p.Z} slots = ${p.capacity} slots`);
@@ -792,6 +796,12 @@ test('the costs table arithmetic matches the ORAM the demo actually runs', async
   // The caveat marker must lead to the caveats it promises.
   await expect(page.locator('#ex4 #caveats')).toBeVisible();
   await expect(page.locator('#ex4CaveatsLink')).toHaveAttribute('href', '#caveats');
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('#ex4')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 test('scope copy distinguishes TEE leakage, Ring ORAM, and missing freshness', async ({ page }) => {
