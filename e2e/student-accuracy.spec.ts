@@ -42,6 +42,42 @@ test('successful adversary reinitialization retires the prior sample and verdict
   await expect(page.locator('#advStatus')).toContainText('Initialized.');
   await page.locator('#advRunBtn').click();
   await expect(page.locator('#advAnalysis')).toContainText('goodness-of-fit', READY);
+  await expect(page.locator('#advAnalysis')).toContainText('scaled to the busiest leaf');
+  await expect(page.locator('#advAnalysis')).toContainText('need ≥5 expected/leaf');
+
+  await page.evaluate(() => {
+    const original = crypto.subtle.decrypt;
+    crypto.subtle.decrypt = async function (...args) {
+      crypto.subtle.decrypt = original;
+      document.documentElement.dataset.classroomReadPaused = 'yes';
+      await new Promise<void>((resolve) => {
+        window.addEventListener('resume-classroom-read', () => resolve(), { once: true });
+      });
+      return original.apply(this, args);
+    };
+  });
+  await page.locator('#advRunBtn').click();
+  await expect(page.locator('#advInitBtn')).toBeDisabled();
+  await expect(page.locator('#advClearBtn')).toBeDisabled();
+  await expect(page.locator('#advAnalysis')).toHaveText('Collecting a sample; no current histogram or verdict.');
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-read-paused', 'yes');
+  await page.evaluate(() => window.dispatchEvent(new Event('resume-classroom-read')));
+  await expect(page.locator('#advStatus')).toContainText('40 total accesses', READY);
+  await expect(page.locator('#advClearBtn')).toBeEnabled();
+
+  await page.evaluate(() => {
+    const original = crypto.subtle.decrypt;
+    crypto.subtle.decrypt = async () => {
+      crypto.subtle.decrypt = original;
+      throw new Error('Classroom read did not complete');
+    };
+  });
+  await page.locator('#advRunBtn').click();
+  await expect(page.locator('#advAnalysis')).toHaveText('Batch incomplete; sample discarded, with no histogram or verdict.');
+  await expect(page.locator('#advServerLog .access-row')).toHaveCount(0);
+  await expect(page.locator('#advClientLog .access-row')).toHaveCount(0);
+
+
 
   await page.locator('#advInitBtn').click();
   await expect(page.locator('#advStatus')).toContainText('Initialized.');

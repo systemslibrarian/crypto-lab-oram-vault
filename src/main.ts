@@ -1409,51 +1409,72 @@ async function replayScenario(): Promise<void> {
 // ─── Exhibit 3 — Adversary ───────────────────────────────────────────────────
 let advClient: ORAMClient | null = null;
 
+function clearAdvSample(message: string): void {
+  $('advServerLog').innerHTML = '';
+  $('advClientLog').innerHTML = '';
+  $('advAnalysis').textContent = message;
+  accessHistory.length = 0;
+}
+
+function updateAdvControls(busy: boolean): void {
+  setDisabled('advInitBtn', busy);
+  setDisabled('advRunBtn', busy || !advClient);
+  setDisabled('advClearBtn', busy || !advClient);
+}
+
 async function initAdv(): Promise<void> {
+  advClient = null;
+  updateAdvControls(true);
   $('advStatus').textContent = 'Initializing…';
+  clearAdvSample('Initializing a new sample; no histogram or verdict yet.');
   try {
     advClient = await initializeORAM(N, Z);
     $('advStatus').textContent = 'Initialized. Click "Run 20 Random Accesses".';
-    setDisabled('advRunBtn', false);
-    setDisabled('advClearBtn', false);
-    $('advServerLog').innerHTML = '';
-    $('advClientLog').innerHTML = '';
-    $('advAnalysis').innerHTML = '<p style="color:var(--text2)">New sample initialized; no histogram or verdict yet.</p>';
-    accessHistory.length = 0;
+    $('advAnalysis').textContent = 'New sample initialized; no histogram or verdict yet.';
   } catch (e) {
     $('advStatus').textContent = `Error: ${e}`;
+    $('advAnalysis').textContent = 'Initialization failed; no histogram or verdict.';
+  } finally {
+    updateAdvControls(false);
   }
 }
 
 async function runAdvAccesses(): Promise<void> {
-  if (!advClient) return;
-  setDisabled('advRunBtn', true);
+  const client = advClient;
+  if (!client) return;
+  updateAdvControls(true);
   $('advStatus').textContent = 'Running 20 accesses…';
+  $('advAnalysis').textContent = 'Collecting a sample; no current histogram or verdict.';
+  try {
+    await collectAdvAccesses(client);
+    renderAdvAnalysis();
+  } catch (e) {
+    if (e instanceof StaleVaultError) {
+      advClient = null;
+      reportVaultReplaced('advStatus', ['advRunBtn', 'advClearBtn']);
+    } else {
+      $('advStatus').textContent = `Error: ${e}`;
+    }
+    clearAdvSample('Batch incomplete; sample discarded, with no histogram or verdict.');
+  } finally {
+    updateAdvControls(false);
+  }
+}
 
+async function collectAdvAccesses(client: ORAMClient): Promise<void> {
   for (let i = 0; i < 20; i++) {
     const blockId = cryptoRandInt(N);
-    const oldLeaf = advClient.positionMap.get(blockId) ?? 0;
+    const oldLeaf = client.positionMap.get(blockId) ?? 0;
     const op = cryptoRandInt(2) === 0 ? 'read' : 'write';
-
-    try {
-      if (op === 'read') {
-        await read(advClient, blockId);
-      } else {
-        const data = new Uint8Array(32);
-        crypto.getRandomValues(data);
-        await write(advClient, blockId, data);
-      }
-    } catch (e) {
-      if (e instanceof StaleVaultError) {
-        reportVaultReplaced('advStatus', ['advRunBtn']);
-      } else {
-        $('advStatus').textContent = `Error: ${e}`;
-        setDisabled('advRunBtn', false);
-      }
-      return;
+    if (op === 'read') {
+      await read(client, blockId);
+    } else {
+      const data = new Uint8Array(32);
+      crypto.getRandomValues(data);
+      await write(client, blockId, data);
     }
 
-    const newLeaf = advClient.positionMap.get(blockId) ?? 0;
+    const newLeaf = client.positionMap.get(blockId) ?? 0;
     accessHistory.push({
       index: accessHistory.length + 1,
       serverPaths: [oldLeaf],
@@ -1470,7 +1491,9 @@ async function runAdvAccesses(): Promise<void> {
     clientLog.scrollTop = clientLog.scrollHeight;
   }
 
-  // Statistical analysis
+}
+
+function renderAdvAnalysis(): void {
   const pathCounts = new Map<number, number>();
   for (const acc of accessHistory) {
     const p = acc.serverPaths[0] ?? 0;
@@ -1498,10 +1521,9 @@ Expected: ~${expectedPerLeaf.toFixed(1)} per leaf (uniform target)
 χ² goodness-of-fit vs. uniform: ${chiSq.toFixed(2)}  (df=${degreesOfFreedom}, critical=${criticalValue} at α=0.05)
 Verdict: ${verdict}
 
-Each bar shows the fraction of visits to one leaf. The histogram drops the order of the visits. A repeating cycle through all leaves can give perfectly even bars. This test measures how closely the counts fit a uniform distribution; independence is a separate property.</div></div>`;
+Bar lengths are scaled to the busiest leaf. The numbers show the actual counts. The histogram drops the order of the visits. A repeating cycle through all leaves can give perfectly even bars. This test measures how closely the counts fit a uniform distribution; independence is a separate property.</div></div>`;
 
   $('advStatus').textContent = `Done. ${accessHistory.length} total accesses. ${verdict}`;
-  setDisabled('advRunBtn', false);
 }
 
 function escapeHtml(value: string): string {
@@ -2062,10 +2084,8 @@ function wireButtons(): void {
   $('advInitBtn').addEventListener('click', () => void initAdv());
   $('advRunBtn').addEventListener('click', () => void runAdvAccesses());
   $('advClearBtn').addEventListener('click', () => {
-    $('advServerLog').innerHTML = '';
-    $('advClientLog').innerHTML = '';
-    $('advAnalysis').innerHTML = '<p style="color:var(--text2)">Log cleared.</p>';
-    accessHistory.length = 0;
+    clearAdvSample('Log cleared.');
+    $('advStatus').textContent = 'Log cleared. Click "Run 20 Random Accesses".';
   });
 
   // Exhibit 6

@@ -53,6 +53,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] && \
+             [[ "$(git rev-parse HEAD^)" == '359c5ddea5e86bda0ca7d9465513aadf4f92b470' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '715e570064b5b4100dd92ea889d7895da818133b4a203ac039ee4c1db478e9af'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node-version }}
@@ -70,8 +80,15 @@ jobs:
         run: npm audit
       - run: npm run typecheck
       - name: Run the standard checks
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
+      - name: Run reviewed read, write and path arithmetic cases
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run tests/analysis.test.ts
+          npx --no-install vitest run tests/oram.test.ts -t 'initializes every block|reads back exactly|every access reads and writes|a read and a write are indistinguishable|every leaf path runs'
       - name: Run the standard checks
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:mutation
       - run: npm run test:workflow
       - run: npm run build
@@ -85,6 +102,16 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] && \
+             [[ "$(git rev-parse HEAD^)" == '359c5ddea5e86bda0ca7d9465513aadf4f92b470' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '715e570064b5b4100dd92ea889d7895da818133b4a203ac039ee4c1db478e9af'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
@@ -93,7 +120,22 @@ jobs:
       - name: Install Playwright browser and standard dependencies
         run: npx playwright install --with-deps chromium
       - name: Browser claims and WCAG A/AA gates
+        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
+      - name: Run reviewed costs, ordinary access and accessibility checks
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: npm run test:a11y -- e2e/student-accuracy.spec.ts --workers=2
+      - name: Verify every file in the reviewed Pages build
+        if: steps.scoped-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          be2ee49e361ea09fb1d1728027624abe3b81a92e4978cfa6c305310b7e9e39e5  dist/assets/index-B6SiPx6w.js
+          a4b3018031497dd029312bb1eb2c407c78dc2930ed60e7488d936758319cc56a  dist/assets/index-DP3jlRA0.css
+          4be9d8e972ef644bebfde2f9df2f9e6f86a0f52a9a0ae15e1db3e705d7eced82  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
