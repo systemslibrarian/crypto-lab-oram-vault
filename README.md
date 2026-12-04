@@ -222,7 +222,9 @@ code runs:
   write; the server log holds only `{bucketId, operation, timestamp}` (never block
   ids); a READ and a WRITE produce the same API-operation and byte-length footprint; the accessed
   block is re-randomized to a fresh leaf each access; repeatedly hitting one block
-  yields a near-uniform path distribution (χ² goodness-of-fit, df=15).
+  gives a sample of path visits. The χ² threshold (df=15) assumes independent
+  uniform visits and checks only their counts. Matching counts cannot establish
+  independence or whether a storage observer can link a path to a logical block.
 - **Observed transient stash occupancy** — the high-water mark is sampled after
   a path is loaded and before greedy write-back, then checked against an explicit
   test ceiling across a 1000-access workload. The live demo labels this as the

@@ -684,17 +684,17 @@ test('the adversary panel counts, χ² and verdict are all the same sample', asy
   expect(h.total).toBe(5 * numLeaves);
   expect(h.counts.reduce((a, b) => a + b, 0)).toBe(h.total);
   expect(h.expectedPerLeaf).toBe(Number((h.total / numLeaves).toFixed(1)));
-  expect(h.expectedPerLeaf, 'the χ² approximation is now valid').toBeGreaterThanOrEqual(5);
+  expect(h.expectedPerLeaf, 'the sample now meets the expected-count threshold').toBeGreaterThanOrEqual(5);
   const recomputed = chiSquare(h.counts, h.total / numLeaves);
   expect(h.chiSq).toBeCloseTo(recomputed, 1);
   expect(h.verdict, 'the sample is now large enough for a verdict').not.toContain('Inconclusive');
 
   // The verdict must be the one its own statistic supports.
   if (recomputed <= h.critical) {
-    expect(h.verdict).toBe('This run is consistent with uniform paths (fail to reject H₀ at α=0.05).');
+    expect(h.verdict).toBe('These counts do not reject the independent uniform-draw model at α=0.05.');
   } else {
     expect(h.verdict).toBe(
-      'This run deviates from uniform at α=0.05 (expected for about 5% of uniform samples).',
+      'These counts reject the independent uniform-draw model at α=0.05. Under that model, about 5% of samples trigger a false alarm.',
     );
   }
 });

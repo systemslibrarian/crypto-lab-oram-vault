@@ -14,11 +14,15 @@ describe('path-uniformity verdicts', () => {
     expect(result.consistent).toBe(true);
     expect(result.degreesOfFreedom).toBe(15);
     expect(result.criticalValue).toBe(24.996);
+    expect(result.chiSq).toBe(0);
+    expect(result.verdict).toContain('do not reject the independent uniform-draw model');
   });
 
   it('reports a concentrated valid sample as deviating', () => {
     const result = analyzePathUniformity(new Map([[0, 80]]), 16, 80);
     expect(result.consistent).toBe(false);
+    expect(result.chiSq).toBe(1200);
+    expect(result.verdict).toContain('Under that model, about 5%');
   });
 
   it('uses the threshold for the requested leaf count', () => {

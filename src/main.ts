@@ -1521,7 +1521,7 @@ Expected: ~${expectedPerLeaf.toFixed(1)} per leaf (uniform target)
 χ² goodness-of-fit vs. uniform: ${chiSq.toFixed(2)}  (df=${degreesOfFreedom}, critical=${criticalValue} at α=0.05)
 Verdict: ${verdict}
 
-Bar lengths are scaled to the busiest leaf. The numbers show the actual counts. The histogram drops the order of the visits. A repeating cycle through all leaves can give perfectly even bars. This test measures how closely the counts fit a uniform distribution; independence is a separate property.</div></div>`;
+Bar lengths are scaled to the busiest leaf. The numbers show the actual counts. The histogram drops the order of the visits. A repeating cycle through all leaves can give perfectly even bars, even though its next leaf is predictable. The chi-square threshold assumes independent visits under the uniform model. The test uses only the counts and cannot check that assumption.</div></div>`;
 
   $('advStatus').textContent = `Done. ${accessHistory.length} total accesses. ${verdict}`;
 }
