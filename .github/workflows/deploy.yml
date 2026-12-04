@@ -16,7 +16,7 @@ concurrency:
   # Superseded PR runs are disposable; an in-flight main deployment is not.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# One publication for the reviewed histogram clarification. Later pushes,
+# One publication for the reviewed stash clarification. Later pushes,
 # pull requests, and manual dispatches use the standard gates.
 jobs:
   quality:
@@ -69,26 +69,10 @@ jobs:
         continue-on-error: true
         run: npm audit
       - run: npm run typecheck
-      - name: Confirm the reviewed lesson revision
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '2f1d0d37488f34ea39bb6659ebb26a910ded8407' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'efef42a694622ce6c10bc832348aa97f13a66d46bff84d1e44d1cc0bd1814523'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Run the standard checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
       - name: Run the standard checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutation
-      - name: Run focused statistical and functional checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run tests/analysis.test.ts tests/encryption.test.ts
       - run: npm run test:workflow
       - run: npm run build
 
@@ -108,32 +92,8 @@ jobs:
       - run: npm ci
       - name: Install Playwright browser and standard dependencies
         run: npx playwright install --with-deps chromium
-      - name: Confirm the reviewed lesson revision
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '2f1d0d37488f34ea39bb6659ebb26a910ded8407' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'efef42a694622ce6c10bc832348aa97f13a66d46bff84d1e44d1cc0bd1814523'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Browser claims and WCAG A/AA gates
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check the reviewed browser controls and artifact
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npm run build
-          npx --no-install playwright test --workers=2 e2e/leaf-histogram.spec.ts e2e/student-accuracy.spec.ts e2e/claims.spec.ts --grep 'path histogram|fixed-size text|successful adversary reinitialization|post-access narration|counts, χ² and verdict'
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          a4b3018031497dd029312bb1eb2c407c78dc2930ed60e7488d936758319cc56a  dist/assets/index-DP3jlRA0.css
-          7cfda9658d07a90a1a052d8d08189a73ebef5d17651921fb3dd725f4c77dcf1f  dist/assets/index-sU1PQhcJ.js
-          cdcdc2aec37d9bdb62d92837acb356b495d85a2df40bd3e5ca5ab59bdb82120f  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
