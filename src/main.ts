@@ -399,7 +399,7 @@ function exhibit4(): string {
         <tr><td>Block slots read per logical access</td><td>1 for a read, 0 for a write</td><td>Z·(L+1) = ${Z * (L + 1)} slots</td></tr>
         <tr><td>Block slots written per logical access</td><td>0 for a read, 1 for a write</td><td>Z·(L+1) = ${Z * (L + 1)} slots</td></tr>
         <tr><td>Total block slots per logical access</td><td>1 slot</td><td>${2 * Z * (L + 1)} slots (${2 * Z * (L + 1)}× the one-slot baseline)</td></tr>
-        <tr><td>Client storage</td><td>O(1)</td><td>O(N) position map + client stash (this demo enforces no stash capacity)</td></tr>
+        <tr><td>Client storage</td><td>O(1)</td><td>${N} leaf labels × ${L} bits = ${N * L} packed position-map bits, plus the AES key and stash (actual JS objects can use more memory)</td></tr>
         <tr><td>Server storage</td><td>O(N)</td><td>O(N) &mdash; ${NUM_BUCKETS} buckets × ${Z} slots = ${NUM_BUCKETS * Z} slots (~${(NUM_BUCKETS * Z / N).toFixed(2)}N here)</td></tr>
         <tr><td>Access pattern leakage</td><td style="color:var(--server)">Full leakage</td><td style="color:var(--stash)">Logical pattern hidden<a href="#caveats" aria-label="See residual leakage caveats" class="caveat-mark" style="color:var(--text2)"></a></td></tr>
         <tr><td>Implementation complexity</td><td>Trivial</td><td>Moderate (16-line pseudocode)</td></tr>
@@ -458,7 +458,7 @@ Alternatives:
   <h3 id="caveats">Security Caveats</h3>
   <div class="scenario-wrap" role="group" tabindex="0" aria-label="Security caveats and limitations"><div class="scenario" style="font-size:0.8rem">⚠ Stash overflow: a finite stash can fail; probability depends on bucket size and stash capacity. The paper proves an exponential tail for Z=5 and reports empirical support for Z=4, used here. This toy run proves no production failure probability. Recursion handles the position map, not overflow.
 ⚠ Timing and termination remain visible. Padding, scheduling and constant-time client engineering are separate requirements this browser demo does not implement.
-⚠ Position map is O(N): for large N, store position map in another ORAM (recursive construction).
+⚠ The position map has one leaf label per block, each using L bits when packed. Recursive Path ORAM stores the map in smaller ORAM instances to reduce local storage.
 ⚠ Module separation is informational, not process isolation: client and server code run in the same page.
 ⚠ AES-GCM detects modified individual blobs, but this demo has no authenticated tree for path completeness or freshness. A malicious server can replay or drop valid data; Path ORAM §6.4 describes a Merkle-tree extension, while Onion ORAM describes a malicious-server construction.
 ⚠ Side-channels: cache timing, GC pauses can leak info. Out of scope for this demo.</div></div>

@@ -788,6 +788,11 @@ test('the costs table arithmetic matches the ORAM the demo actually runs', async
     `${2 * perAccess} slots (${2 * perAccess}× the one-slot baseline)`,
   );
   await expect(page.locator('#ex4')).toContainText('Network round trips depend on how requests are batched.');
+  await expect(rows.nth(3).locator('td').nth(2)).toContainText(
+    `${p.N} leaf labels × ${p.L} bits = ${p.N * p.L} packed position-map bits`,
+  );
+  await expect(rows.nth(3).locator('td').nth(2)).toContainText('actual JS objects can use more memory');
+
 
   const storage = (await rows.nth(4).locator('td').nth(2).innerText()).replace(/\s+/g, ' ');
   expect(storage).toContain(`${p.buckets} buckets × ${p.Z} slots = ${p.capacity} slots`);

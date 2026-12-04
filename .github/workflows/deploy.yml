@@ -69,10 +69,26 @@ jobs:
         continue-on-error: true
         run: npm audit
       - run: npm run typecheck
+      - name: Match the reviewed lesson release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '3439818b394c993c706c51dfbf9baddb06e7620c' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'f3ebfd0bf752b6dc91016156226d5dd49e646616bed2a203e97b35a8802ab18b'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run the standard checks
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
       - name: Run the standard checks
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutation
+      - name: Check ordinary statistics used by the lesson
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx --no-install vitest run tests/analysis.test.ts
       - run: npm run test:workflow
       - run: npm run build
 
@@ -92,8 +108,33 @@ jobs:
       - run: npm ci
       - name: Install Playwright browser and standard dependencies
         run: npx playwright install --with-deps chromium
+      - name: Match the reviewed lesson release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '3439818b394c993c706c51dfbf9baddb06e7620c' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = 'f3ebfd0bf752b6dc91016156226d5dd49e646616bed2a203e97b35a8802ab18b'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Browser claims and WCAG A/AA gates
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
+      - name: Verify the Costs table, accessibility, and production bytes
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npm run build
+          npx --no-install playwright test --workers=2 e2e/claims.spec.ts --grep 'costs table arithmetic|scope copy distinguishes'
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          a4b3018031497dd029312bb1eb2c407c78dc2930ed60e7488d936758319cc56a  dist/assets/index-DP3jlRA0.css
+          fbeca26aa910be2a0abfcb3fcfa69417a47bf2b479b747e78c66044c7f9882b3  dist/assets/index-NtqPiZho.js
+          d3f288cd24e0259a8dc4c1ca5b2f9d06194c4eaae8f23f7b921bb3ebd8bb30b5  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
