@@ -182,18 +182,17 @@ Friday    14:09  READ location 23 → [ciphertext D]</div></div>
     <div class="card panel-client">
       <div class="panel-label client" aria-hidden="true">What the Server Infers (Without Decrypting)</div>
       <div class="scenario-wrap" role="group" tabindex="0" aria-label="What the server infers from access patterns"><div class="scenario client-border">Location 42: accessed every morning at 9am
-→ Likely daily medication or health routine
+→ A recurring morning pattern. Its cause is unknown.
 
 Friday afternoon spike across 3 locations:
-→ Sudden frantic reading pattern
-→ Probably just received a serious diagnosis
+→ A change in activity. The trace gives no diagnosis.
 
 Access frequency → which records matter most
 Time-of-day → behavioral schedule
 Sudden access clusters → significant life events
 
 The server never decrypted a single byte.
-It still built a medical profile.</div></div>
+It learned which locations repeat and when activity clusters.</div></div>
     </div>
   </div>
 
@@ -209,17 +208,18 @@ Access 3: read path  2, write path  2
 Access 4: read path 11, write path 11
 Access 5: read path  7, write path  7
 
-Paths are uniformly random. No correlation.
+Under the model, observed leaf labels are independent
+uniform draws. The same label can recur.
 Even accessing the same block 1000 times —
 the server sees 1000 independent random paths.
 The *logical* access pattern is hidden: each
 path is uniform and independent of which block
 you touched.</div></div>
 
-  <p><strong>What is proven — and what is not.</strong> In Path ORAM's model, each accessed leaf label is freshly uniform and independent of the logical address, while nonce-unique encryption makes rewritten block contents computationally unlinkable under the encryption scheme's nonce-respecting assumptions. That hides <em>which block</em> an access targets from a semi-honest storage server. It does <em>not</em> hide the number or timing of operations, make stash failure impossible, or supply freshness/completeness against a malicious server. <a class="footer-link" href="#caveats" id="ex0CaveatsLink">See the full security caveats →</a></p>
+  <p><strong>What is proven — and what is not.</strong> In Path ORAM's model, reads and write-backs use the old leaf from the client’s position map. A new uniform leaf is assigned for the next access to that block. Nonce-unique encryption makes rewritten block contents computationally unlinkable under the encryption scheme's nonce-respecting assumptions. That hides <em>which block</em> an access targets from a semi-honest storage server. It does <em>not</em> hide the number or timing of operations, make stash failure impossible, or supply freshness/completeness against a malicious server. <a class="footer-link" href="#caveats" id="ex0CaveatsLink">See the full security caveats →</a></p>
 
   <h3>Run the Same Attack Scenario Through ORAM</h3>
-  <p>The log above is illustrative. Replay the <em>exact</em> Monday/Tuesday/Friday accesses from the attack — same logical blocks, in the same order — through a live Path ORAM and watch the server-visible paths collapse to independent random draws (real <code>crypto.getRandomValues</code>, no fixed values).</p>
+  <p>The log above is illustrative. Replay the <em>exact</em> Monday/Tuesday/Friday accesses from the attack — same logical blocks, in the same order — through a live Path ORAM and watch the server-visible path labels. This replay initializes a fresh shared vault, replacing any vault initialized in another exhibit.</p>
   <div class="btn-row">
     <button class="btn primary" id="replayBtn">Replay medical scenario through ORAM</button>
   </div>
@@ -1373,34 +1373,40 @@ const REPLAY_SCENARIO: Array<{ when: string; loc: number }> = [
 ];
 
 async function replayScenario(): Promise<void> {
+  const status = $('replayStatus');
+  const serverLog = $('replayServerLog');
+  const clientLog = $('replayClientLog');
   setDisabled('replayBtn', true);
-  $('replayStatus').textContent = 'Initializing a fresh ORAM and replaying six accesses…';
+  status.textContent = 'Initializing a fresh ORAM and replaying six accesses…';
+  serverLog.textContent = clientLog.textContent = 'Waiting for this replay to complete.';
   try {
     const rc = await initializeORAM(N, Z);
     const serverLines: string[] = [];
     const clientLines: string[] = [];
+    const slotsPerPath = (rc.L + 1) * rc.Z;
     for (const step of REPLAY_SCENARIO) {
       const blockId = step.loc % N; // map the medical location into our toy vault
       const oldLeaf = rc.positionMap.get(blockId) ?? 0;
       await read(rc, blockId);
       const pad = (s: string | number, n: number): string => String(s).padStart(n);
-      serverLines.push(`${step.when}  READ path ${pad(oldLeaf, 2)}  (read+write, ${(L + 1) * Z} blobs)`);
+      serverLines.push(`${step.when}  READ path ${pad(oldLeaf, 2)}  (${slotsPerPath} blobs read + ${slotsPerPath} written)`);
       clientLines.push(`${step.when}  READ block ${pad(blockId, 2)}  (record #${step.loc})`);
     }
     const morningDistinctPaths = new Set(
       serverLines.slice(0, 3).map((l) => l.replace(/.*READ path\s+(\d+).*/, '$1')),
     ).size;
-    $('replayServerLog').textContent =
+    serverLog.textContent =
       serverLines.join('\n') +
       `\n\nThree identical morning reads of record #42 → independently sampled paths (${morningDistinctPaths} distinct this run).\n` +
       `The Friday paths do not reveal which records were read; the three-access timing cluster remains visible.`;
-    $('replayClientLog').textContent =
+    clientLog.textContent =
       clientLines.join('\n') +
       `\n\nSame six logical accesses as the attack above —\nblock 10 read three times, then blocks 8, 15, 7.`;
-    $('replayStatus').textContent =
+    status.textContent =
       `Done. The repeated reads produced ${morningDistinctPaths} distinct server paths this run. Collisions are possible; each path is still an independent random draw.`;
   } catch (e) {
-    $('replayStatus').textContent = `Error: ${e}`;
+    serverLog.textContent = clientLog.textContent = 'Replay incomplete. No current results.';
+    status.textContent = `Replay failed: ${e}`;
   } finally {
     setDisabled('replayBtn', false);
   }

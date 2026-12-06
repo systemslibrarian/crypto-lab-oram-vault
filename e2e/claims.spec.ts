@@ -173,7 +173,7 @@ test('the replay hides record identity but retains the visible timing cluster', 
   const clientText = await page.locator('#replayClientLog').innerText();
 
   const serverRows = [
-    ...serverText.matchAll(/^(\S+ \d{2}:\d{2})\s+READ path\s+(\d+)\s+\(read\+write, (\d+) blobs\)$/gm),
+    ...serverText.matchAll(/^(\S+ \d{2}:\d{2})\s+READ path\s+(\d+)\s+\((\d+) blobs read \+ (\d+) written\)$/gm),
   ];
   const clientRows = [
     ...clientText.matchAll(/^(\S+ \d{2}:\d{2})\s+READ block\s+(\d+)\s+\(record #(\d+)\)$/gm),
@@ -184,8 +184,9 @@ test('the replay hides record identity but retains the visible timing cluster', 
   for (let i = 0; i < 6; i++) {
     // Same six accesses, in the same order, on both sides of the screen.
     expect(serverRows[i][1], 'server and client rows must line up').toBe(clientRows[i][1]);
-    // Every access moves one full path: Z·(L+1) blobs, as the costs table says.
+    // Every access reads and writes a full path: Z·(L+1) blobs in each direction.
     expect(Number(serverRows[i][3])).toBe(blobsPerAccess);
+    expect(Number(serverRows[i][4])).toBe(blobsPerAccess);
     const leaf = Number(serverRows[i][2]);
     expect(leaf).toBeGreaterThanOrEqual(0);
     expect(leaf).toBeLessThan(1 << p.L);

@@ -138,3 +138,44 @@ test('the ordinary comparison describes the demo stash and measures both routes'
     .analyze();
   expect(violations).toEqual([]);
 });
+
+
+test('a replay retires the previous log while pending or after failure', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  const replay = page.locator('#replayBtn');
+  const status = page.locator('#replayStatus');
+  const server = page.locator('#replayServerLog');
+  const client = page.locator('#replayClientLog');
+
+  await replay.click();
+  await expect(status).toContainText('Done.', READY);
+  await expect(client).toContainText('block 10 read three times');
+  const accessibility = await new AxeBuilder({ page })
+    .include('#replayBtn').include('#replayStatus')
+    .include('#replayServerLog').include('#replayClientLog')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(accessibility.violations).toEqual([]);
+
+  await page.evaluate(() => {
+    const generateKey = crypto.subtle.generateKey;
+    crypto.subtle.generateKey = async () => {
+      crypto.subtle.generateKey = generateKey;
+      await new Promise<void>((resolve) => {
+        window.addEventListener('finish-replay-initialization', () => resolve(), { once: true });
+      });
+      throw new Error('Classroom initialization stopped');
+    };
+  });
+  await replay.click();
+  await expect(replay).toBeDisabled();
+  await expect(server).toHaveText('Waiting for this replay to complete.');
+  await expect(client).toHaveText('Waiting for this replay to complete.');
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-replay-initialization')));
+  await expect(status).toContainText('Replay failed: Error: Classroom initialization stopped');
+  await expect(server).toHaveText('Replay incomplete. No current results.');
+  await expect(client).toHaveText('Replay incomplete. No current results.');
+  await expect(replay).toBeEnabled();
+  await replay.click();
+  await expect(status).toContainText('Done.', READY);
+  await expect(server).toContainText('20 blobs read + 20 written');
+});
