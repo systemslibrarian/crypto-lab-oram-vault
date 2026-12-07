@@ -706,9 +706,11 @@ function exhibit6(): string {
       check with zero-knowledge proofs; the accountable variant deliberately gives it up. So an
       unauthorised write <em>lands</em> and is then rejected by every honest reader.</li>
       <li><strong>Access-pattern privacy &mdash; claimed against the non-colluding server only.</strong>
-      Not against a colluding client, and not improvable at this cost: a published lower bound says
-      any multi-client ORAM touching <code>o(n)</code> addresses per access is insecure against
-      malicious clients, and one path access here touches five buckets of thirty-one.</li>
+      The collusion model changes the cost of security as the database grows. In the model of
+      Theorem 1, <a href="https://www.dominique-schroeder.de/publications/2017_Maliciously_Secure_Multi-Client_ORAM.pdf#page=5">Maffei et al. §2.2–2.3</a>, security against malicious clients requires the server to touch
+      a linear number of physical addresses on average for each read and write. The lower bound is
+      on server work. Communication can still be sublinear. This fixed exhibit touches five of
+      thirty-one buckets on one path, which is a count for this configuration.</li>
       <li><strong>Freshness / rollback resistance &mdash; claimed only relative to local memory.</strong>
       An entry below a version this client has already seen is refused. A first-contact client cannot
       detect the same rollback even after validating the signed path-upload log, because that log does
@@ -1862,9 +1864,10 @@ async function runMcCollusion(): Promise<void> {
       '<p>This is <strong>evidence consistent with</strong> the published bound, not a proof of it. ' +
       'Theorem 1 of IACR ePrint 2017/329 states that a multi-client ORAM accessing on average ' +
       '<code>o(n)</code> physical addresses per operation is not secure against malicious clients. ' +
-      'One path access here touches five buckets of thirty-one. Closing this gap means the ' +
-      '<code>&Omega;(n)</code> constructions of that paper or its trusted proxy, and this lesson ' +
-      'implements neither.</p>';
+      'The five-of-thirty-one bucket count describes this fixed instance. The theorem concerns how ' +
+      'server work grows with the number of entries, and it allows sublinear communication. ' +
+      'The paper gives a PIR-based construction and discusses a trusted proxy under different ' +
+      'assumptions. This exhibit implements neither.</p>';
     return (
       `${report.trials} trials: the accessed entry was among the candidates ${report.actualInCandidates} ` +
       `times, mean candidate set ${report.meanCandidates.toFixed(2)} of 16, narrowed to exactly one ` +

@@ -1234,6 +1234,13 @@ test('the multi-client lesson keeps its actors, collusion model and non-claims v
   await expect(lesson).toContainText('Concurrency or linearizability — refused outright');
   await expect(lesson).toContainText('Freshness / rollback resistance');
   await expect(lesson).toContainText('A first-contact client cannot detect the same rollback');
+  await expect(lesson).toContainText('The lower bound is on server work. Communication can still be sublinear.');
+  await expect(lesson).toContainText('five of thirty-one buckets on one path, which is a count for this configuration');
+  const { violations } = await new AxeBuilder({ page })
+    .include('#ex6 .scope-card')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
   // Adaptations and the module boundary.
   await expect(lesson).toContainText('key-exposure-free');
   await expect(lesson).toContainText('oblivious gossiping protocol');
