@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # Repository code runs without deployment or pull-request write authority.
 permissions:
@@ -15,7 +16,7 @@ concurrency:
   # Superseded PR runs are disposable; an in-flight main deployment is not.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# One publication for the reviewed lower-bound clarification. Later pushes,
+# One publication for the reviewed stash clarification. Later pushes,
 # pull requests, and manual dispatches use the standard gates.
 jobs:
   quality:
@@ -68,28 +69,10 @@ jobs:
         continue-on-error: true
         run: npm audit
       - run: npm run typecheck
-      - name: Confirm the reviewed lesson revision
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '24263e7adec58e4202cacccf1f4cc5b11ec229db' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '4269f4a9307e4025fef48b4aee7a92f122de09ad2c5c2f164aab55c5f278e8ba'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            exit 1
-          fi
       - name: Run the standard checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
       - name: Run the standard checks
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutation
-      - name: Run focused statistical and functional checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run tests/analysis.test.ts tests/encryption.test.ts tests/server-boundaries.test.ts tests/reconstruct.test.ts
       - run: npm run test:workflow
       - run: npm run build
 
@@ -109,34 +92,8 @@ jobs:
       - run: npm ci
       - name: Install Playwright browser and standard dependencies
         run: npx playwright install --with-deps chromium
-      - name: Confirm the reviewed lesson revision
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '24263e7adec58e4202cacccf1f4cc5b11ec229db' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '4269f4a9307e4025fef48b4aee7a92f122de09ad2c5c2f164aab55c5f278e8ba'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            exit 1
-          fi
       - name: Browser claims and WCAG A/AA gates
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check the reviewed browser controls and artifact
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npm run build
-          npx --no-install playwright test --workers=2 e2e/student-accuracy.spec.ts e2e/claims.spec.ts --grep 'blank text|fixed-size text blocks|the ordinary comparison|the walkthrough|walkthrough publishes|eviction explains|post-access narration'
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          a4b3018031497dd029312bb1eb2c407c78dc2930ed60e7488d936758319cc56a  dist/assets/index-DP3jlRA0.css
-          b4cc9beca3f8063a9bdba85087bfb0985136c5f8a3c675eb4829bd5c9d4909ea  dist/assets/index-DxphjxC-.js
-          21b5284b901049f5ee4ba2006dc2d36bcd54b628537146d969a117fa7195a00a  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Package the tested site for Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
