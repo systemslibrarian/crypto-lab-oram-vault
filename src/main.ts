@@ -10,6 +10,7 @@ import {
 } from './client/oram-client.js';
 import {
   getServerStats,
+  getServerView,
   getServerBuckets,
   getPathBucketIds,
 } from './server/oram-server.js';
@@ -305,7 +306,7 @@ function exhibit2(): string {
   return `
 <section class="exhibit" id="ex2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
   <h2>Access Walkthrough</h2>
-  <p>Seven-step trace of a single READ or WRITE. Initialize first, then choose an operation.</p>
+  <p>Preview the first six steps of a single READ or WRITE. The last step runs the access and shows the server requests it recorded. Initialize first, then choose an operation.</p>
 
   <div class="btn-row">
     <button class="btn primary" id="walkInitBtn">Initialize ORAM</button>
@@ -1215,8 +1216,16 @@ let walkClient: ORAMClient | null = null;
 let walkStep = -1;
 let walkOp: 'read' | 'write' | null = null;
 let walkOldLeaf = -1;
+let walkBusy = false;
 
 async function initWalk(): Promise<void> {
+  if (walkBusy) return;
+  walkBusy = true;
+  walkClient = null;
+  walkOp = null;
+  for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
+  $('walkServerLogLines').textContent = '(no accesses yet)';
+  resetWalkSteps();
   $('walkStatus').textContent = 'Initializing…';
   try {
     walkClient = await initializeORAM(N, Z);
@@ -1230,7 +1239,11 @@ async function initWalk(): Promise<void> {
     resetWalkSteps();
     $('walkServerLogLines').textContent = '(no accesses yet)';
   } catch (e) {
+    walkClient = null;
     $('walkStatus').textContent = `Error: ${e}`;
+  } finally {
+    walkBusy = false;
+    setDisabled('walkInitBtn', false);
   }
 }
 
@@ -1249,7 +1262,7 @@ function activateStep(n: number): void {
 }
 
 async function startWalkThrough(op: 'read' | 'write'): Promise<void> {
-  if (!walkClient) return;
+  if (!walkClient || walkBusy) return;
   walkOp = op;
   walkStep = 0;
   setDisabled('walkNextBtn', false);
@@ -1262,47 +1275,37 @@ async function startWalkThrough(op: 'read' | 'write'): Promise<void> {
   $('stepDetail0').textContent = `position[5] = leaf ${walkOldLeaf}`;
   $('stepDetail1').textContent = 'position[5] ← (will be assigned when access runs)';
   $('stepDetail2').textContent = `Will read path P(${walkOldLeaf}) — ${L+1} buckets: ${getPathBucketIds(walkOldLeaf).join(', ')}`;
-  $('stepDetail3').textContent = 'Decrypting…';
+  $('stepDetail3').textContent = 'The client will decrypt the loaded path.';
   $('stepDetail4').textContent = op === 'read' ? 'READ: extract block 5 from stash' : 'WRITE: update block 5 in stash';
   $('stepDetail5').textContent = 'Greedy eviction: place stash blocks back into path buckets';
   $('stepDetail6').textContent = 'Waiting…';
 
-  $('walkStatus').textContent = 'Step 1/7: Looking up position map for block 5.';
-  appendWalkLog(`[Step 1] Client: position[5] = leaf ${walkOldLeaf} (private)`);
-}
-
-function appendWalkLog(line: string): void {
-  const el = $('walkServerLogLines');
-  if (el.textContent === '(no accesses yet)') el.textContent = '';
-  el.textContent += line + '\n';
+  $('walkStatus').textContent = 'Step 1/7 preview: look up the private position map for block 5.';
+  $('walkServerLogLines').textContent = '(no current access yet)';
 }
 
 async function advanceWalkStep(): Promise<void> {
-  if (!walkClient || walkOp === null) return;
+  if (!walkClient || walkOp === null || walkBusy) return;
   walkStep++;
 
   switch (walkStep) {
     case 1: {
       activateStep(1);
       $('stepDetail1').textContent = `position[5] ← uniform random leaf in [0, ${(1 << L) - 1}] (assigned during access)`;
-      appendWalkLog(`[Step 2] Client: position[5] will be remapped to fresh uniform random leaf (private)`);
-      $('walkStatus').textContent = 'Step 2/7: Position will be remapped before path is read.';
+      $('walkStatus').textContent = 'Step 2/7 preview: remap the block before reading its old path.';
       break;
     }
     case 2: {
       const pathIds = getPathBucketIds(walkOldLeaf);
       activateStep(2);
       $('stepDetail2').textContent = `Read path P(${walkOldLeaf}) → buckets [${pathIds.join(', ')}]`;
-      appendWalkLog(`[Step 3] Server sees: READ path leafId=${walkOldLeaf} (${L+1} buckets × ${Z} slots = ${(L+1)*Z} encrypted blobs)`);
-      appendWalkLog(`         Server does NOT see: block ID 5, purpose of access`);
-      $('walkStatus').textContent = `Step 3/7: Server transmits ${(L+1)*Z} encrypted blobs.`;
+      $('walkStatus').textContent = `Step 3/7 preview: the server will transmit ${(L+1)*Z} encrypted blobs.`;
       break;
     }
     case 3: {
       activateStep(3);
-      $('stepDetail3').textContent = `Decrypted ${(L+1)*Z} blobs. Real blocks added to stash.`;
-      appendWalkLog(`[Step 4] Client: decrypt all ${(L+1)*Z} blocks. Real blocks → stash. Dummies discarded.`);
-      $('walkStatus').textContent = 'Step 4/7: Decrypting path blocks, adding real blocks to stash.';
+      $('stepDetail3').textContent = `Decrypt ${(L+1)*Z} blobs and add real blocks to the stash.`;
+      $('walkStatus').textContent = 'Step 4/7 preview: decrypt the path and add real blocks to the stash.';
       break;
     }
     case 4: {
@@ -1312,21 +1315,21 @@ async function advanceWalkStep(): Promise<void> {
       } else {
         $('stepDetail4').textContent = 'WRITE: stash[5] ← "HELLO, PATH ORAM!"';
       }
-      appendWalkLog(`[Step 5] Client: ${walkOp.toUpperCase()} block 5 in stash (server never sees this)`);
-      $('walkStatus').textContent = `Step 5/7: ${walkOp === 'read' ? 'Reading' : 'Writing'} block 5 in local stash.`;
+      $('walkStatus').textContent = `Step 5/7 preview: ${walkOp} block 5 in the client stash.`;
       break;
     }
     case 5: {
       activateStep(5);
       $('stepDetail5').textContent = `Evicting stash → path P(${walkOldLeaf}): ${L+1} buckets with fresh nonces`;
-      appendWalkLog(`[Step 6] Server sees: WRITE path leafId=${walkOldLeaf} (${(L+1)*Z} freshly encrypted blobs)`);
-      appendWalkLog(`         Under nonce-respecting AES-GCM assumptions, the server cannot link individual rewritten plaintext blocks to their prior ciphertexts.`);
-      $('walkStatus').textContent = 'Step 6/7: Writing back path with greedy eviction and fresh encryption.';
+      $('walkStatus').textContent = 'Step 6/7 preview: write back the old path with greedy eviction and fresh encryption.';
       break;
     }
     case 6: {
-      // Run the actual ORAM access now
+      walkBusy = true;
+      for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
+      $('walkStatus').textContent = 'Step 7/7: running the access.';
       try {
+        const before = getServerView().length;
         let resultData: Uint8Array;
         if (walkOp === 'read') {
           resultData = await read(walkClient, 5);
@@ -1335,6 +1338,11 @@ async function advanceWalkStep(): Promise<void> {
           await write(walkClient, 5, hello);
           resultData = hello;
         }
+        const requests = getServerView().slice(before);
+        $('walkServerLogLines').textContent = requests.map(({ operation, bucketIds }) =>
+          `${operation.toUpperCase()}: buckets [${bucketIds.join(', ')}] · ${bucketIds.length * Z} encrypted blobs`,
+        ).join('\n');
+
         // Now we know the actual new leaf
         const actualNewLeaf = walkClient.positionMap.get(5) ?? -1;
         $('stepDetail1').textContent = `position[5] ← leaf ${actualNewLeaf} (actual new mapping)`;
@@ -1343,16 +1351,23 @@ async function advanceWalkStep(): Promise<void> {
         const displayData = bytesToText(resultData);
         $('stepDetail6').textContent =
           walkOp === 'read' ? `Returned: "${displayData}"` : 'Written successfully.';
-        appendWalkLog(`[Step 7] Client: return result to user. New position[5] = leaf ${actualNewLeaf}`);
         $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = "${displayData}"` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(walkClient, 5, walkOldLeaf, actualNewLeaf)}`;
-        setDisabled('walkNextBtn', true);
       } catch (e) {
+        $('walkServerLogLines').textContent = 'Access incomplete. No completed trace is shown.';
+        $('stepDetail6').textContent = 'No result returned.';
         if (e instanceof StaleVaultError) {
+          walkClient = null;
           reportVaultReplaced('walkStatus', ['walkReadBtn', 'walkWriteBtn', 'walkNextBtn']);
           $('stepDetail6').textContent = 'Aborted — the vault this walkthrough was reading is gone.';
         } else {
           $('walkStatus').textContent = `Error: ${e}`;
         }
+      } finally {
+        walkBusy = false;
+        walkOp = null;
+        setDisabled('walkInitBtn', false);
+        setDisabled('walkReadBtn', !walkClient);
+        setDisabled('walkWriteBtn', !walkClient);
       }
       break;
     }

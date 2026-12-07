@@ -488,7 +488,10 @@ test('the walkthrough reads and writes one path and returns the stored value', a
   const oldLeafText = await page.locator('#stepDetail0').innerText();
   const oldLeaf = Number(/position\[5\] = leaf (\d+)/.exec(oldLeafText)![1]);
 
-  for (let i = 0; i < 6; i++) await page.locator('#walkNextBtn').click();
+  for (let i = 0; i < 5; i++) await page.locator('#walkNextBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Step 6/7 preview');
+  await expect(page.locator('#walkServerLogLines')).toHaveText('(no current access yet)');
+  await page.locator('#walkNextBtn').click();
   await expect(page.locator('#walkStatus')).toContainText('Complete!', READY);
 
   // Step 3 quotes the path it will read; the buckets must be that path.
@@ -499,34 +502,19 @@ test('the walkthrough reads and writes one path and returns the stored value', a
 
   const log = await page.locator('#walkServerLogLines').innerText();
 
-  // One full path read and one full path write, of the SAME path — the property
-  // that makes a READ and a WRITE indistinguishable to the server.
-  expect(log).toContain(`Server sees: READ path leafId=${oldLeaf}`);
-  expect(log).toContain(`Server sees: WRITE path leafId=${oldLeaf}`);
+  const expectedBuckets = pathBuckets(oldLeaf, p.L).join(', ');
+  expect(log.split('\n')).toEqual([
+    `READ: buckets [${expectedBuckets}] · ${blobs} encrypted blobs`,
+    `WRITE: buckets [${expectedBuckets}] · ${blobs} encrypted blobs`,
+  ]);
+  expect(log).not.toMatch(/position|block 5|decrypt|stash/i);
 
-  // The blob arithmetic the log prints must be Z·(L+1), consistently.
-  const mBlobs = /\((\d+) buckets × (\d+) slots = (\d+) encrypted blobs\)/.exec(log);
-  expect(mBlobs, `no blob arithmetic in log: ${log}`).not.toBeNull();
-  expect(Number(mBlobs![1])).toBe(p.L + 1);
-  expect(Number(mBlobs![2])).toBe(p.Z);
-  expect(Number(mBlobs![3])).toBe(blobs);
-  expect(Number(mBlobs![1]) * Number(mBlobs![2])).toBe(Number(mBlobs![3]));
-  expect(log).toContain(`decrypt all ${blobs} blocks`);
-  expect(log).toContain(`WRITE path leafId=${oldLeaf} (${blobs} freshly encrypted blobs)`);
-
-  // Nothing the server is shown to see may name the block.
-  for (const line of log.split('\n').filter((l) => l.includes('Server sees:'))) {
-    expect(line, `server-visible line names the block: ${line}`).not.toMatch(/block\s*(ID\s*)?5/i);
-  }
-  expect(log).toContain('Server does NOT see: block ID 5');
-
-  // The new leaf must be one number, reported identically in three places.
+  // The client-only view names the new leaf.
   const newLeaf = Number(
     /position\[5\] ← leaf (\d+) \(actual new mapping\)/.exec(
       await page.locator('#stepDetail1').innerText(),
     )![1],
   );
-  expect(log).toContain(`New position[5] = leaf ${newLeaf}`);
   await expect(page.locator('#walkStatus')).toContainText(`map entry is now leaf ${newLeaf}`);
   await expect(page.locator('#walkStatus')).toContainText(
     /(?:remains in the client stash|was written to bucket B\d+ on that old path)/,

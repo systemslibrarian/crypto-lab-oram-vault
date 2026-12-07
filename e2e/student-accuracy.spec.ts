@@ -179,3 +179,49 @@ test('a replay retires the previous log while pending or after failure', async (
   await expect(status).toContainText('Done.', READY);
   await expect(server).toContainText('20 blobs read + 20 written');
 });
+
+test('walkthrough publishes a server trace only after an access completes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.locator('#tab2').click();
+  await page.locator('#walkInitBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Ready.', READY);
+  const read = page.locator('#walkReadBtn');
+  const next = page.locator('#walkNextBtn');
+  const log = page.locator('#walkServerLogLines');
+  const status = page.locator('#walkStatus');
+
+  async function preview(): Promise<void> {
+    await read.click();
+    for (let i = 0; i < 5; i++) await next.click();
+    await expect(status).toContainText('Step 6/7 preview');
+    await expect(log).toHaveText('(no current access yet)');
+  }
+
+  await preview();
+  await next.click();
+  await expect(status).toContainText('Complete!', READY);
+  await expect(log).toContainText('WRITE: buckets');
+  await preview();
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt;
+    crypto.subtle.decrypt = async () => {
+      crypto.subtle.decrypt = decrypt;
+      await new Promise<void>(resolve => window.addEventListener('fail-walk-read', () => resolve(), { once: true }));
+      throw new Error('Classroom access did not complete');
+    };
+  });
+  await next.click();
+  await expect(status).toHaveText('Step 7/7: running the access.');
+  await expect(log).toHaveText('(no current access yet)');
+  await expect(read).toBeDisabled();
+  await expect(next).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('fail-walk-read')));
+  await expect(status).toContainText('Encrypted block failed AES-GCM authentication');
+  await expect(log).toHaveText('Access incomplete. No completed trace is shown.');
+  await expect(page.locator('#stepDetail6')).toHaveText('No result returned.');
+  await expect(next).toBeDisabled();
+  await expect(read).toBeEnabled();
+  const scan = await new AxeBuilder({ page }).include('#walkStatus').include('#walkServerLog')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

@@ -494,7 +494,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
     await scanAt(`exhibit 3: walkthrough step ${step}`);
   }
   await expect(page.locator('#walkNextBtn')).toBeDisabled();
-  await expect(page.locator('#walkServerLogLines')).toContainText('[Step 7]');
+  await expect(page.locator('#walkServerLogLines')).toContainText('WRITE: buckets');
 
   // The WRITE branch prints different step details and a different verdict.
   await page.locator('#walkWriteBtn').click(HEAVY);
