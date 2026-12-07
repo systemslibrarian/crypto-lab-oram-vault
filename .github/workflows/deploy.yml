@@ -73,9 +73,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '1944afcee8c1c1820dad4d0101c2a915360e7047' ]]; then
+             [[ "$(git rev-parse HEAD^)" == '5ad7efc1eef213f6138c73ca22f7548559767e61' ]]; then
             source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '3bad133a9136edf7677ff23239aa22d54d89be3054b45f247b050da40d16b9df'
+            test "$source" = '1b1f65be516a7194108b9877a6181025a37d27c2f11828b3d9f851eb603fe6cf'
             echo 'approved=true' >> "$GITHUB_OUTPUT"
           else
             exit 1
@@ -114,9 +114,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '1944afcee8c1c1820dad4d0101c2a915360e7047' ]]; then
+             [[ "$(git rev-parse HEAD^)" == '5ad7efc1eef213f6138c73ca22f7548559767e61' ]]; then
             source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '3bad133a9136edf7677ff23239aa22d54d89be3054b45f247b050da40d16b9df'
+            test "$source" = '1b1f65be516a7194108b9877a6181025a37d27c2f11828b3d9f851eb603fe6cf'
             echo 'approved=true' >> "$GITHUB_OUTPUT"
           else
             exit 1
@@ -132,9 +132,9 @@ jobs:
           set -euo pipefail
           expected=$(mktemp)
           cat > "$expected" <<'SHA256'
+          99e7b367415c23b0a45837416a352a953d5de92f6660d5e83e6037d07168b4c7  dist/assets/index-D7bYkVhu.js
           a4b3018031497dd029312bb1eb2c407c78dc2930ed60e7488d936758319cc56a  dist/assets/index-DP3jlRA0.css
-          eb0cfa72cff70aa2c6961e0f4398b951deb21edf88f4411a473fbc5567c5a7e6  dist/assets/index-N9sd3l4h.js
-          134c96c1609c9358377edd9a6374ee765d369250a390174d2eeef93478dfc5a2  dist/index.html
+          e41597d8b9fd0b022238dc09964e2299878ac673e720dc42d7ab31ea22993020  dist/index.html
           SHA256
           find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Package the tested site for Pages

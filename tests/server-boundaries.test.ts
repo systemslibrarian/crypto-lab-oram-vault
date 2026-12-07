@@ -5,6 +5,7 @@ import {
   getPathBucketIds,
   getServerBuckets,
   getServerView,
+  getServerStats,
   serverReadPath,
   serverWritePath,
   type Bucket,
@@ -76,4 +77,23 @@ describe('server boundary validation', () => {
     expect(reads).toHaveLength(2);
     expect(reads.every((entry) => entry.bucketIds.length === 3)).toBe(true);
   });
+  it('retains the latest read and write when the server log reaches its cap', async () => {
+    createServer(1, 1);
+    serverWritePath(1, await dummyPath(1, 1));
+    for (let i = 0; i < 5_100; i++) serverReadPath(1);
+    const before = getServerStats();
+    const retainedBefore = getServerView().length;
+    serverReadPath(1);
+    serverWritePath(1, await dummyPath(1, 1));
+    const after = getServerStats();
+
+    expect(getServerView()).toHaveLength(retainedBefore);
+    expect(after.totalReads - before.totalReads).toBe(2);
+    expect(after.totalWrites - before.totalWrites).toBe(2);
+    expect(getServerView().slice(-2)).toEqual([
+      { operation: 'read', bucketIds: getPathBucketIds(1) },
+      { operation: 'write', bucketIds: getPathBucketIds(1) },
+    ]);
+  });
+
 });

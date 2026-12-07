@@ -1329,7 +1329,7 @@ async function advanceWalkStep(): Promise<void> {
       for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
       $('walkStatus').textContent = 'Step 7/7: running the access.';
       try {
-        const before = getServerView().length;
+        const before = getServerStats();
         let resultData: Uint8Array;
         if (walkOp === 'read') {
           resultData = await read(walkClient, 5);
@@ -1338,10 +1338,17 @@ async function advanceWalkStep(): Promise<void> {
           await write(walkClient, 5, hello);
           resultData = hello;
         }
-        const requests = getServerView().slice(before);
-        $('walkServerLogLines').textContent = requests.map(({ operation, bucketIds }) =>
-          `${operation.toUpperCase()}: buckets [${bucketIds.join(', ')}] · ${bucketIds.length * Z} encrypted blobs`,
-        ).join('\n');
+        const after = getServerStats();
+        const bucketsPerRequest = walkClient.L + 1;
+        // The retained log can drop older requests. Verify the counters, then read the tail.
+        if (after.totalReads - before.totalReads === bucketsPerRequest &&
+            after.totalWrites - before.totalWrites === bucketsPerRequest) {
+          $('walkServerLogLines').textContent = getServerView().slice(-2).map(({ operation, bucketIds }) =>
+            `${operation.toUpperCase()}: buckets [${bucketIds.join(', ')}] · ${bucketIds.length * Z} encrypted blobs`,
+          ).join('\n');
+        } else {
+          $('walkServerLogLines').textContent = 'Access finished, but its server requests could not be isolated.';
+        }
 
         // Now we know the actual new leaf
         const actualNewLeaf = walkClient.positionMap.get(5) ?? -1;
