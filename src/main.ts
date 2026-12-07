@@ -108,8 +108,7 @@ function bytesToText(b: Uint8Array): string {
   // `ignoreBOM: true` means a leading UTF-8 BOM is decoded as the user's
   // U+FEFF character instead of being consumed as an encoding signature.
   const dec = new TextDecoder('utf-8', { ignoreBOM: true });
-  const text = dec.decode(b);
-  return text.replace(/\0+$/, '') || '(empty)';
+  return dec.decode(b).replace(/\0+$/, '');
 }
 
 function stopAutoRun(): void {
@@ -258,10 +257,11 @@ function exhibit1(): string {
            inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" />
     <label for="blockValueInput">Value (≤32 UTF-8 bytes)</label>
     <input type="text" id="blockValueInput" maxlength="32" value="SECRET"
-           aria-label="Value to write (up to 32 UTF-8 bytes)" />
+           aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp" />
     <button class="btn accent" id="writeBlockBtn" disabled aria-disabled="true">Write</button>
     <button class="btn" id="readBlockBtn" disabled aria-disabled="true">Read</button>
   </div>
+  <p class="section-note" id="blockValueHelp">Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
 
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
 
@@ -898,7 +898,7 @@ function renderStash(containerId: string): void {
   if (!client) return;
   const el = document.getElementById(containerId);
   if (!el) return;
-  renderStashContents(el, client.stash, bytesToText);
+  renderStashContents(el, client.stash, data => JSON.stringify(bytesToText(data)));
 }
 
 function updateTreeStats(containerId: string): void {
@@ -1107,7 +1107,7 @@ function afterAccess(blockId: number, oldLeaf: number): void {
  * The Path-based exhibits share one server module, so pressing Initialize in
  * any of them (including the comparison) discards the tree the others were using. The leftover client keeps
  * a valid key and a plausible position map, so its next read used to come back
- * as 32 zero bytes and get printed as `= "(empty)"` — a confident wrong answer
+ * as 32 zero bytes and get printed as an empty value — a confident wrong answer
  * for a block this exhibit had just shown holding data. `access()` now refuses
  * that access; this turns the refusal into a named on-screen state and parks the
  * exhibit until it is re-initialized.
@@ -1180,7 +1180,7 @@ async function writeCustomBlock(): Promise<void> {
     await write(activeClient, blockId, textToBytes(value));
     if (client !== activeClient) throw new StaleVaultError();
     const newLeaf = activeClient.positionMap.get(blockId) ?? 0;
-    $('treeStatus').textContent = `WRITE(block ${blockId} = "${value || '(empty)'}"): server read+wrote path P(${oldLeaf}); block re-randomised to leaf ${newLeaf} (its next access reads that path). Stash: ${getStashSize(activeClient)}.`;
+    $('treeStatus').textContent = `WRITE(block ${blockId} = ${JSON.stringify(value)}): server read+wrote path P(${oldLeaf}); block re-randomised to leaf ${newLeaf} (its next access reads that path). Stash: ${getStashSize(activeClient)}.`;
     afterAccess(blockId, oldLeaf);
   } catch (e) {
     handleTreeAccessError(e);
@@ -1204,7 +1204,7 @@ async function readCustomBlock(): Promise<void> {
     const data = await read(activeClient, blockId);
     if (client !== activeClient) throw new StaleVaultError();
     const newLeaf = activeClient.positionMap.get(blockId) ?? 0;
-    $('treeStatus').textContent = `READ(block ${blockId}) = "${bytesToText(data)}": server read+wrote path P(${oldLeaf}); block re-randomised to leaf ${newLeaf} (its next access reads that path). Stash: ${getStashSize(activeClient)}.`;
+    $('treeStatus').textContent = `READ(block ${blockId}) = ${JSON.stringify(bytesToText(data))}: server read+wrote path P(${oldLeaf}); block re-randomised to leaf ${newLeaf} (its next access reads that path). Stash: ${getStashSize(activeClient)}.`;
     afterAccess(blockId, oldLeaf);
   } catch (e) {
     handleTreeAccessError(e);
@@ -1357,10 +1357,10 @@ async function advanceWalkStep(): Promise<void> {
         $('stepDetail1').textContent = `position[5] ← leaf ${actualNewLeaf} (actual new mapping)`;
 
         activateStep(6);
-        const displayData = bytesToText(resultData);
+        const displayData = JSON.stringify(bytesToText(resultData));
         $('stepDetail6').textContent =
-          walkOp === 'read' ? `Returned: "${displayData}"` : 'Written successfully.';
-        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = "${displayData}"` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(walkClient, 5, walkOldLeaf, actualNewLeaf)}`;
+          walkOp === 'read' ? `Returned: ${displayData}` : 'Written successfully.';
+        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(walkClient, 5, walkOldLeaf, actualNewLeaf)}`;
       } catch (e) {
         $('walkServerLogLines').textContent = 'Access incomplete. No completed trace is shown.';
         $('stepDetail6').textContent = 'No result returned.';

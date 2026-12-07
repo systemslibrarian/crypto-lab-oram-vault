@@ -36,6 +36,23 @@ test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailin
   await expect(serverReads).toHaveText(readsBefore);
 });
 
+test('blank text and the literal empty label have distinct write and read results', async ({ page }) => {
+  await initializeTree(page);
+  const valueField = page.getByRole('textbox', { name: 'Value to write (up to 32 UTF-8 bytes)' });
+  const status = page.locator('#treeStatus');
+  for (const [value, quoted] of [['', '""'], ['(empty)', '"(empty)"']] as const) {
+    await valueField.fill(value);
+    await page.locator('#writeBlockBtn').click();
+    await expect(status).toContainText(`WRITE(block 5 = ${quoted})`, READY);
+    await page.locator('#readBlockBtn').click();
+    await expect(status).toContainText(`READ(block 5) = ${quoted}:`, READY);
+  }
+  await expect(valueField).toHaveAccessibleDescription(/Blank text is valid/);
+  const scan = await new AxeBuilder({ page }).include('#blockValueHelp').include('#treeStatus')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('successful adversary reinitialization retires the prior sample and verdict', async ({ page }) => {
   await page.locator('#tab3').click();
   await page.locator('#advInitBtn').click();

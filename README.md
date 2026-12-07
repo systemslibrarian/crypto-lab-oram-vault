@@ -12,6 +12,8 @@ The hierarchical extension executes the generic scan/probe/delete/reinsert/rebui
 
 **Parameters:** both routes use N=16 logical blocks and 32-byte data. Path ORAM uses Z=4, L=4 and 124 encrypted server slots. The bounded hierarchy uses five levels (cache plus capacities 2/4/8/16), 341 encrypted server slots, four placement keys and fixed 31-slot reads plus 31-slot rewrites before scheduled rebuild traffic. Both use 12-byte AES-GCM nonces.
 
+The Path ORAM text editor shows blank text as `""` and the literal text `(empty)` as `"(empty)"`. It quotes read and write values so the two inputs remain distinguishable.
+
 ## When to Use It
 
 - Understanding why encryption hides contents but not access patterns
