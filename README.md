@@ -71,7 +71,7 @@ npm run dev
 ## Seven Exhibits
 
 1. **Why Encryption Alone Isn't Enough** — the access-pattern attack, side-channel threat model, what ORAM prevents, and a one-click replay showing independent random paths while the access-count/timing cluster remains visible
-2. **Tree Visualization** — interactive binary tree showing server view (identical encrypted blobs) vs. client view (real block IDs from the client's retained record of its latest path write-back); a live block → leaf position-map table that highlights and re-randomizes the accessed row; an eviction-legality explainer that uses the position map to check why each recorded on-path block may rest only in buckets its assigned leaf shares with the write-back path; live path highlighting during accesses
+2. **Tree Visualization** — interactive binary tree showing equal-size encrypted blobs in the server view and real block IDs from the client's retained write-back record in the client view. The eviction explainer shows the actual bucket and the deepest eligible bucket. When a deeper eligible bucket is full, the block can occupy a shallower shared bucket or remain in the stash.
 3. **Access Walkthrough** — step-by-step trace of a single READ or WRITE: position-map lookup, re-randomization, path read, stash update, greedy eviction, write-back
 4. **Adversary vs. Client** — side-by-side log of what the server observes (uniform random paths) vs. what the client actually did (specific block accesses)
 5. **Costs and When to Use** — bandwidth overhead table, use-case guide, research-system distinctions, cross-links to related labs

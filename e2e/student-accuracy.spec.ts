@@ -119,6 +119,37 @@ test('the stash statistic names its transient phase and lack of a capacity thres
   await expect(page.locator('#stashPeakScope')).toContainText('persistent post-write-back stash');
 });
 
+test('eviction explains a legal placement above a full deepest bucket', async ({ page }) => {
+  await page.evaluate(() => {
+    const randomValues = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = (array) => {
+      if (array instanceof Uint32Array && array.length === 1) {
+        array[0] = 0; // All fixture blocks share leaf 0. Keep encryption randomness intact.
+        return array;
+      }
+      return randomValues(array);
+    };
+  });
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('5');
+  await page.locator('#readBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('READ(block 5', READY);
+
+  const rows = page.locator('#evictionInvariant .ei-row');
+  await expect(rows).toHaveCount(16);
+  const leafRows = rows.filter({ has: page.locator('.ei-bucket').filter({ hasText: /^B15$/ }) });
+  await expect(leafRows).toHaveCount(4);
+  const parentRows = rows.filter({ has: page.locator('.ei-bucket').filter({ hasText: /^B7$/ }) });
+  await expect(parentRows).toHaveCount(4);
+  await expect(parentRows.first()).toContainText('leaf 0 and write-back leaf 0 share buckets through B15');
+  await expect(parentRows.first()).toContainText('because the deeper eligible slots were filled');
+  await expect(page.locator('#serverTree').getByRole('img')).toHaveAccessibleName(/equal-size encrypted blobs/);
+
+  const audit = await new AxeBuilder({ page }).include('#evictionRule').include('#evictionInvariant').include('#serverTree')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
+
 test('the ordinary comparison describes the demo stash and measures both routes', async ({ page }) => {
   await page.locator('#tab5').click();
   await expect(page.locator('#ex5 .panel-client').first()).toContainText('client stash with no enforced capacity');

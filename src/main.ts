@@ -271,7 +271,7 @@ function exhibit1(): string {
   <div class="two-col">
     <div class="card panel-server">
       <div class="panel-label server" id="serverTreeLabel">Server View (untrusted cloud)</div>
-      <p style="font-size:0.8rem">All blocks look identical — encrypted blobs only. No block IDs visible.</p>
+      <p style="font-size:0.8rem">The diagram draws each occupied slot alike. The server receives equal-size encrypted blobs with no visible logical block IDs.</p>
       <div class="tree-container" id="serverTree" role="group" tabindex="0" aria-labelledby="serverTreeLabel"></div>
     </div>
     <div class="card panel-client">
@@ -289,7 +289,7 @@ function exhibit1(): string {
 
   <h3>Why Eviction Is Legal (the structural invariant)</h3>
   <div class="card panel-client">
-    <p style="font-size:0.82rem;margin:0">A block assigned to leaf <em>x</em> may rest <strong>only</strong> in buckets shared by its own path and the write-back path — i.e. it can sink no deeper than the lowest common node of the two leaves. Greedy eviction pushes each stash block as deep as this rule allows.</p>
+    <p id="evictionRule" style="font-size:0.82rem;margin:0">During write-back, a stash block is eligible for buckets shared by its assigned path and the path being written. Their deepest shared bucket sets the depth limit. The client fills buckets from leaf to root, with ${Z} slots per bucket. A full bucket can leave a block in a shallower bucket or in the stash.</p>
     <div id="evictionInvariant" aria-live="polite"><p class="pm-caption" style="margin-top:0.6rem">Run an access to see, block by block, why each on-path block landed where it did.</p></div>
   </div>
 
@@ -875,7 +875,7 @@ function renderTree(containerId: string, opts: TreeRenderOpts): void {
           // buckets, so it can't cheaply know their contents either.
           svgContent += `<rect class="block-slot ${hasBlock ? 'block-offpath' : 'block-dummy'}" x="${sx}" y="${sy}" width="${SLOT_W}" height="${SLOT_H}" rx="1"/>`;
         } else {
-          // Server view: every occupied slot is an identical opaque blob.
+          // Server view: the diagram uses the same symbol for each occupied slot.
           svgContent += `<rect class="block-slot ${hasBlock ? 'block-dummy-server' : 'block-dummy'}" x="${sx}" y="${sy}" width="${SLOT_W}" height="${SLOT_H}" rx="1"/>`;
         }
       }
@@ -887,7 +887,7 @@ function renderTree(containerId: string, opts: TreeRenderOpts): void {
 
   const label =
     opts.view === 'server'
-      ? 'Binary tree, server view: every occupied slot is an identical encrypted blob with no visible block ID.'
+      ? 'Binary tree, server view: occupied slots represent equal-size encrypted blobs with no visible logical block IDs.'
       : 'Binary tree, client view: real block IDs retained from the latest write-back are shown on the highlighted path; the position map determines placement eligibility.';
   container.innerHTML = `<div class="tree-svg-wrap"><svg class="oram-tree" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" focusable="false">${svgContent}</svg></div>`;
 
@@ -1055,17 +1055,19 @@ function renderEvictionInvariant(highlightLeaf: number | null, focusBlock: numbe
     return;
   }
 
-  const { perLevel } = reconstructPathPlacement(client, highlightLeaf);
+  const { perLevel, eligibleLevel } = reconstructPathPlacement(client, highlightLeaf);
   const pathBuckets = getPathBucketIds(highlightLeaf); // index = level, value = bucketId
   const lines: string[] = [];
   for (let level = perLevel.length - 1; level >= 0; level--) {
     const bucketId = pathBuckets[level];
     for (const bid of perLevel[level] ?? []) {
-      const blockLeaf = client.positionMap.get(bid) ?? 0;
-      const depthNote =
-        level === L
-          ? `shares this leaf (leaf ${blockLeaf}) with the path — can sink to the leaf bucket`
-          : `leaf ${blockLeaf} and path-leaf ${highlightLeaf} first split below B${bucketId} — so it can go no deeper than B${bucketId}`;
+      const blockLeaf = client.positionMap.get(bid)!;
+      const deepestLevel = eligibleLevel.get(bid)!;
+      const deepestBucket = pathBuckets[deepestLevel];
+      const depthNote = `leaf ${blockLeaf} and write-back leaf ${highlightLeaf} share buckets through B${deepestBucket}. ` +
+        (level === deepestLevel
+          ? `Placed at its deepest eligible bucket.`
+          : `Placed above its deepest eligible bucket because the deeper eligible slots were filled.`);
       const focusCls = focusBlock === bid ? ' ei-focus' : '';
       lines.push(
         `<li class="ei-row${focusCls}"><span class="ei-block">B${bid}</span> → <span class="ei-bucket">B${bucketId}</span> <span class="ei-note">${depthNote}</span></li>`,
