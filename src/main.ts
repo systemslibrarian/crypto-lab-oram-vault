@@ -991,30 +991,31 @@ async function initTree(): Promise<void> {
   if (initializing || treeAccessInFlight) return;
   initializing = true;
   stopAutoRun();
+  client = null;
+  lastRemap = null;
+  lastAccessedLeaf = null;
+  for (const id of [...TREE_ACCESS_BTNS, 'serverViewBtn']) setDisabled(id, true);
+  for (const id of ['serverTree', 'clientTree', 'treeStats', 'stashDisplay']) $(id).replaceChildren();
+  $('positionMap').textContent = 'Initialize ORAM to view the block → leaf map.';
+  renderEvictionInvariant(null, null);
   setDisabled('initBtn', true);
   $('treeStatus').textContent = 'Initializing ORAM — please wait…';
   try {
-    client = await initializeORAM(N, Z);
+    const nextClient = await initializeORAM(N, Z);
     // Replace the initialized zero blocks with recognizable teaching values via
     // genuine ORAM accesses. The initialization itself already placed every
     // logical block in the tree or stash; these writes only make the values
     // visible in the client-side walkthrough.
     $('treeStatus').textContent = 'Initializing ORAM and materializing blocks…';
     for (let b = 0; b < N; b++) {
-      await write(client, b, textToBytes(`block-${b}`));
+      await write(nextClient, b, textToBytes(`block-${b}`));
     }
-    $('treeStatus').textContent = `Initialized: ${N} blocks written and distributed across ${NUM_BUCKETS} buckets. Step or read/write to watch remapping.`;
-    lastRemap = null;
-    lastAccessedLeaf = null;
-    setDisabled('stepBtn', false);
-    setDisabled('autoBtn', false);
-    setDisabled('serverViewBtn', false);
-    setDisabled('readBlockBtn', false);
-    setDisabled('writeBlockBtn', false);
-    lastRemap = null;
+    client = nextClient;
     renderBothTrees(null);
     updateTreeStats('treeStats');
     renderStash('stashDisplay');
+    for (const id of [...TREE_ACCESS_BTNS, 'serverViewBtn']) setDisabled(id, false);
+    $('treeStatus').textContent = `Initialized: ${N} classroom blocks in a ${NUM_BUCKETS}-bucket tree with a client stash. Step or read/write to watch remapping.`;
   } catch (e) {
     $('treeStatus').textContent = `Error: ${e}`;
   } finally {

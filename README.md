@@ -14,6 +14,8 @@ The hierarchical extension executes the generic scan/probe/delete/reinsert/rebui
 
 The Path ORAM text editor shows blank text as `""` and the literal text `(empty)` as `"(empty)"`. It quotes read and write values so the two inputs remain distinguishable.
 
+Tree initialization clears the previous tree, position map, stash and counts. Access controls become available after all classroom blocks have been written. If setup fails, initialize again to start a fresh vault.
+
 ## When to Use It
 
 - Understanding why encryption hides contents but not access patterns

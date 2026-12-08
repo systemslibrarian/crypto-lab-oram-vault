@@ -53,6 +53,48 @@ test('blank text and the literal empty label have distinct write and read result
   expect(scan.violations).toEqual([]);
 });
 
+test('tree reinitialization withdraws old results and disables access until setup succeeds', async ({ page }) => {
+  await initializeTree(page);
+  const status = page.locator('#treeStatus');
+  const init = page.locator('#initBtn');
+  const access = page.locator('#stepBtn, #autoBtn, #serverViewBtn, #readBlockBtn, #writeBlockBtn');
+  const evidence = page.locator('#serverTree, #clientTree, #treeStats, #stashDisplay');
+  await page.locator('#readBlockBtn').click();
+  await expect(status).toContainText('READ(block 5) = "block-5"', READY);
+  await expect(page.locator('.pm-row')).toHaveCount(16);
+
+  await page.evaluate(() => {
+    const generateKey = crypto.subtle.generateKey;
+    crypto.subtle.generateKey = async () => {
+      crypto.subtle.generateKey = generateKey;
+      await new Promise<void>(resolve => window.addEventListener('fail-tree-setup', () => resolve(), { once: true }));
+      throw new Error('Classroom setup failed');
+    };
+  });
+  await init.press('Enter');
+  await expect(status).toContainText('Initializing ORAM');
+  await expect(page.locator('#readBlockBtn')).toBeDisabled({ timeout: 2000 });
+  for (const control of await access.all()) await expect(control).toBeDisabled();
+  for (const panel of await evidence.all()) await expect(panel).toBeEmpty();
+  await expect(page.locator('.pm-row')).toHaveCount(0);
+  await expect(page.locator('.ei-row')).toHaveCount(0);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('fail-tree-setup')));
+  await expect(status).toContainText('Classroom setup failed');
+  for (const control of await access.all()) await expect(control).toBeDisabled();
+  await expect(init).toBeEnabled();
+
+  await init.press('Enter');
+  await expect(status).toContainText('Initialized:', READY);
+  for (const control of await access.all()) await expect(control).toBeEnabled();
+  await page.locator('#readBlockBtn').press('Enter');
+  await expect(status).toContainText('READ(block 5) = "block-5"', READY);
+  await expect(page.locator('.pm-new')).toHaveCSS('opacity', '1', { timeout: 300 });
+  const scan = await new AxeBuilder({ page }).include('#treeStatus').include('#positionMap')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('successful adversary reinitialization retires the prior sample and verdict', async ({ page }) => {
   await page.locator('#tab3').click();
   await page.locator('#advInitBtn').click();
