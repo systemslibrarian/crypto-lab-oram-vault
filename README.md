@@ -229,6 +229,9 @@ code runs:
   gives a sample of path visits. The χ² threshold (df=15) assumes independent
   uniform visits and checks only their counts. Matching counts cannot establish
   independence or whether a storage observer can link a path to a logical block.
+  The nominal 5% level applies to one test with a sample size fixed in advance.
+  Repeatedly checking the cumulative result and stopping at rejection can raise
+  the overall false-alarm rate.
 - **Observed transient stash occupancy** — the high-water mark is sampled after
   a path is loaded and before greedy write-back, then checked against an explicit
   test ceiling across a 1000-access workload. The live demo labels this as the

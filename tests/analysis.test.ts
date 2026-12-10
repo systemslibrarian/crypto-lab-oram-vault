@@ -22,7 +22,7 @@ describe('path-uniformity verdicts', () => {
     const result = analyzePathUniformity(new Map([[0, 80]]), 16, 80);
     expect(result.consistent).toBe(false);
     expect(result.chiSq).toBe(1200);
-    expect(result.verdict).toContain('Under that model, about 5%');
+    expect(result.verdict).toContain('For one preselected sample size, the nominal false-alarm rate is about 5%');
   });
 
   it('uses the threshold for the requested leaf count', () => {

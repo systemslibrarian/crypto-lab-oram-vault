@@ -61,7 +61,7 @@ export function analyzePathUniformity(
     ? `Inconclusive: need ≥5 expected/leaf — run ${Math.ceil(5 * numLeaves)}+ accesses total.`
     : consistent
       ? 'These counts do not reject the independent uniform-draw model at α=0.05.'
-      : 'These counts reject the independent uniform-draw model at α=0.05. Under that model, about 5% of samples trigger a false alarm.';
+      : 'These counts reject the independent uniform-draw model at α=0.05. For one preselected sample size, the nominal false-alarm rate is about 5%.';
   return {
     chiSq,
     expectedPerLeaf,
