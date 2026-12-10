@@ -302,6 +302,16 @@ function exhibit1(): string {
 }
 
 // ─── Exhibit 2 — Access Walkthrough ─────────────────────────────────────────
+const WALK_INITIAL_DETAILS = [
+  'position[5] = ?',
+  'position[5] ← new random leaf',
+  'Server receives: leafId (path index only)',
+  'Client decrypts all blocks on path',
+  'Extract or update data in stash',
+  'Pack stash blocks back into path buckets',
+  'No access completed yet.',
+] as const;
+
 function exhibit2(): string {
   return `
 <section class="exhibit" id="ex2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
@@ -321,13 +331,13 @@ function exhibit2(): string {
     <div>
       <h3>Steps</h3>
       <ol class="step-list" id="walkSteps" aria-label="ORAM access steps">
-        <li class="step-item" data-step="0"><div class="step-num" aria-hidden="true">1</div><div class="step-body"><div class="step-title">Look up position map</div><div class="step-detail" id="stepDetail0">position[5] = ?</div></div></li>
-        <li class="step-item" data-step="1"><div class="step-num" aria-hidden="true">2</div><div class="step-body"><div class="step-title">Remap to fresh leaf</div><div class="step-detail" id="stepDetail1">position[5] ← new random leaf</div></div></li>
-        <li class="step-item" data-step="2"><div class="step-num" aria-hidden="true">3</div><div class="step-body"><div class="step-title">Read path P(x) from server</div><div class="step-detail" id="stepDetail2">Server receives: leafId (path index only)</div></div></li>
-        <li class="step-item" data-step="3"><div class="step-num" aria-hidden="true">4</div><div class="step-body"><div class="step-title">Decrypt blocks → stash</div><div class="step-detail" id="stepDetail3">Client decrypts all blocks on path</div></div></li>
-        <li class="step-item" data-step="4"><div class="step-num" aria-hidden="true">5</div><div class="step-body"><div class="step-title">Apply READ/WRITE</div><div class="step-detail" id="stepDetail4">Extract or update data in stash</div></div></li>
-        <li class="step-item" data-step="5"><div class="step-num" aria-hidden="true">6</div><div class="step-body"><div class="step-title">Greedy eviction → write back</div><div class="step-detail" id="stepDetail5">Pack stash blocks back into path buckets</div></div></li>
-        <li class="step-item" data-step="6"><div class="step-num" aria-hidden="true">7</div><div class="step-body"><div class="step-title">Return result</div><div class="step-detail" id="stepDetail6">Block data returned to user</div></div></li>
+        <li class="step-item" data-step="0"><div class="step-num" aria-hidden="true">1</div><div class="step-body"><div class="step-title">Look up position map</div><div class="step-detail" id="stepDetail0">${WALK_INITIAL_DETAILS[0]}</div></div></li>
+        <li class="step-item" data-step="1"><div class="step-num" aria-hidden="true">2</div><div class="step-body"><div class="step-title">Remap to fresh leaf</div><div class="step-detail" id="stepDetail1">${WALK_INITIAL_DETAILS[1]}</div></div></li>
+        <li class="step-item" data-step="2"><div class="step-num" aria-hidden="true">3</div><div class="step-body"><div class="step-title">Read path P(x) from server</div><div class="step-detail" id="stepDetail2">${WALK_INITIAL_DETAILS[2]}</div></div></li>
+        <li class="step-item" data-step="3"><div class="step-num" aria-hidden="true">4</div><div class="step-body"><div class="step-title">Decrypt blocks → stash</div><div class="step-detail" id="stepDetail3">${WALK_INITIAL_DETAILS[3]}</div></div></li>
+        <li class="step-item" data-step="4"><div class="step-num" aria-hidden="true">5</div><div class="step-body"><div class="step-title">Apply READ/WRITE</div><div class="step-detail" id="stepDetail4">${WALK_INITIAL_DETAILS[4]}</div></div></li>
+        <li class="step-item" data-step="5"><div class="step-num" aria-hidden="true">6</div><div class="step-body"><div class="step-title">Greedy eviction → write back</div><div class="step-detail" id="stepDetail5">${WALK_INITIAL_DETAILS[5]}</div></div></li>
+        <li class="step-item" data-step="6"><div class="step-num" aria-hidden="true">7</div><div class="step-body"><div class="step-title">Return result</div><div class="step-detail" id="stepDetail6">${WALK_INITIAL_DETAILS[6]}</div></div></li>
       </ol>
     </div>
     <div>
@@ -1226,9 +1236,13 @@ async function initWalk(): Promise<void> {
   walkBusy = true;
   walkClient = null;
   walkOp = null;
+  walkStep = -1;
   for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
   $('walkServerLogLines').textContent = '(no accesses yet)';
   resetWalkSteps();
+  WALK_INITIAL_DETAILS.forEach((detail, index) => {
+    $(`stepDetail${index}`).textContent = detail;
+  });
   $('walkStatus').textContent = 'Initializing…';
   try {
     walkClient = await initializeORAM(N, Z);
@@ -1238,9 +1252,6 @@ async function initWalk(): Promise<void> {
     setDisabled('walkReadBtn', false);
     setDisabled('walkWriteBtn', false);
     setDisabled('walkNextBtn', true);
-    walkStep = -1;
-    resetWalkSteps();
-    $('walkServerLogLines').textContent = '(no accesses yet)';
   } catch (e) {
     walkClient = null;
     $('walkStatus').textContent = `Error: ${e}`;

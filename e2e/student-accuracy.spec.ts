@@ -291,6 +291,32 @@ test('walkthrough publishes a server trace only after an access completes', asyn
   await next.click();
   await expect(status).toContainText('Complete!', READY);
   await expect(log).toContainText('WRITE: buckets');
+  await expect(page.locator('#stepDetail6')).toContainText('Returned:');
+
+  await page.evaluate(() => {
+    const generateKey = crypto.subtle.generateKey;
+    crypto.subtle.generateKey = async () => {
+      crypto.subtle.generateKey = generateKey;
+      await new Promise<void>(resolve => {
+        window.addEventListener('fail-walk-setup', () => resolve(), { once: true });
+      });
+      throw new Error('Classroom walkthrough setup failed');
+    };
+  });
+  const init = page.locator('#walkInitBtn');
+  await init.click();
+  await expect(status).toHaveText('Initializing…');
+  await expect(log).toHaveText('(no accesses yet)');
+  await expect(page.locator('#stepDetail1')).not.toContainText('actual new mapping');
+  await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
+  await page.evaluate(() => window.dispatchEvent(new Event('fail-walk-setup')));
+  await expect(status).toContainText('Classroom walkthrough setup failed');
+  await expect(read).toBeDisabled();
+  await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
+  await init.click();
+  await expect(status).toContainText('Ready.', READY);
+  await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
+
   await preview();
   await page.evaluate(() => {
     const decrypt = crypto.subtle.decrypt;
