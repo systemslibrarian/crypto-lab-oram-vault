@@ -10,9 +10,11 @@ import {
 } from './client/oram-client.js';
 import {
   getServerStats,
+  getServerGeneration,
   getServerView,
   getServerBuckets,
   getPathBucketIds,
+  setServerReplacementListener,
 } from './server/oram-server.js';
 import { analyzePathUniformity } from './analysis.js';
 import { renderStashContents } from './ui/stash.js';
@@ -1001,13 +1003,8 @@ async function initTree(): Promise<void> {
   if (initializing || treeAccessInFlight) return;
   initializing = true;
   stopAutoRun();
-  client = null;
-  lastRemap = null;
-  lastAccessedLeaf = null;
-  for (const id of [...TREE_ACCESS_BTNS, 'serverViewBtn']) setDisabled(id, true);
-  for (const id of ['serverTree', 'clientTree', 'treeStats', 'stashDisplay']) $(id).replaceChildren();
-  $('positionMap').textContent = 'Initialize ORAM to view the block → leaf map.';
-  renderEvictionInvariant(null, null);
+  clearTreeView();
+  for (const id of TREE_RESULT_BTNS) setDisabled(id, true);
   setDisabled('initBtn', true);
   $('treeStatus').textContent = 'Initializing ORAM — please wait…';
   try {
@@ -1020,14 +1017,15 @@ async function initTree(): Promise<void> {
     for (let b = 0; b < N; b++) {
       await write(nextClient, b, textToBytes(`block-${b}`));
     }
+    if (nextClient.serverGeneration !== getServerGeneration()) throw new StaleVaultError();
     client = nextClient;
     renderBothTrees(null);
     updateTreeStats('treeStats');
     renderStash('stashDisplay');
-    for (const id of [...TREE_ACCESS_BTNS, 'serverViewBtn']) setDisabled(id, false);
+    for (const id of TREE_RESULT_BTNS) setDisabled(id, false);
     $('treeStatus').textContent = `Initialized: ${N} classroom blocks in a ${NUM_BUCKETS}-bucket tree with a client stash. Step or read/write to watch remapping.`;
   } catch (e) {
-    $('treeStatus').textContent = `Error: ${e}`;
+    handleTreeAccessError(e);
   } finally {
     initializing = false;
     setDisabled('initBtn', false);
@@ -1114,31 +1112,34 @@ function afterAccess(blockId: number, oldLeaf: number): void {
   renderStash('stashDisplay');
 }
 
-/**
- * The Path-based exhibits share one server module, so pressing Initialize in
- * any of them (including the comparison) discards the tree the others were using. The leftover client keeps
- * a valid key and a plausible position map, so its next read used to come back
- * as 32 zero bytes and get printed as an empty value — a confident wrong answer
- * for a block this exhibit had just shown holding data. `access()` now refuses
- * that access; this turns the refusal into a named on-screen state and parks the
- * exhibit until it is re-initialized.
- */
+/** The Path-based exhibits intentionally share a single server tree. */
 function reportVaultReplaced(statusId: string, disableIds: string[]): void {
-  stopAutoRun();
   for (const id of disableIds) setDisabled(id, true);
   $(statusId).textContent =
     'Vault replaced — another exhibit initialized the shared server, so this exhibit\'s encrypted tree is gone. ' +
-    'No result is shown because any result would be wrong: the old key decrypts nothing on the new tree. ' +
     'Press Initialize to provision a fresh vault here.';
 }
 
-const TREE_ACCESS_BTNS = ['stepBtn', 'autoBtn', 'readBlockBtn', 'writeBlockBtn'];
+const TREE_RESULT_BTNS = ['stepBtn', 'autoBtn', 'readBlockBtn', 'writeBlockBtn', 'serverViewBtn'];
 
-/** True if the error was a replaced vault, after reporting it in exhibit 1. */
+function clearTreeView(): void {
+  client = null;
+  lastRemap = null;
+  lastAccessedLeaf = null;
+  for (const id of ['serverTree', 'clientTree', 'treeStats', 'stashDisplay']) $(id).replaceChildren();
+  $('positionMap').textContent = 'Initialize ORAM to view the block → leaf map.';
+  renderEvictionInvariant(null, null);
+}
+
+function retireTreeVault(): void {
+  stopAutoRun();
+  clearTreeView();
+  reportVaultReplaced('treeStatus', TREE_RESULT_BTNS);
+}
+
 function handleTreeAccessError(e: unknown): void {
   if (e instanceof StaleVaultError) {
-    reportVaultReplaced('treeStatus', TREE_ACCESS_BTNS);
-    renderEvictionInvariant(null, null);
+    retireTreeVault();
     return;
   }
   $('treeStatus').textContent = `Error: ${e}`;
@@ -1234,31 +1235,45 @@ let walkBusy = false;
 async function initWalk(): Promise<void> {
   if (walkBusy) return;
   walkBusy = true;
-  walkClient = null;
-  walkOp = null;
-  walkStep = -1;
-  for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
-  $('walkServerLogLines').textContent = '(no accesses yet)';
-  resetWalkSteps();
-  WALK_INITIAL_DETAILS.forEach((detail, index) => {
-    $(`stepDetail${index}`).textContent = detail;
-  });
+  clearWalkView();
+  for (const id of ['walkInitBtn', ...WALK_RESULT_BTNS]) setDisabled(id, true);
   $('walkStatus').textContent = 'Initializing…';
   try {
-    walkClient = await initializeORAM(N, Z);
+    const nextClient = await initializeORAM(N, Z);
     const hello = textToBytes('HELLO, PATH ORAM!');
-    await write(walkClient, 5, hello);
+    await write(nextClient, 5, hello);
+    if (nextClient.serverGeneration !== getServerGeneration()) throw new StaleVaultError();
+    walkClient = nextClient;
     $('walkStatus').textContent = 'Ready. Block 5 = "HELLO, PATH ORAM!". Pick READ or WRITE to start.';
     setDisabled('walkReadBtn', false);
     setDisabled('walkWriteBtn', false);
     setDisabled('walkNextBtn', true);
   } catch (e) {
-    walkClient = null;
-    $('walkStatus').textContent = `Error: ${e}`;
+    if (e instanceof StaleVaultError) retireWalkVault();
+    else $('walkStatus').textContent = `Error: ${e}`;
   } finally {
     walkBusy = false;
     setDisabled('walkInitBtn', false);
   }
+}
+
+const WALK_RESULT_BTNS = ['walkReadBtn', 'walkWriteBtn', 'walkNextBtn'];
+
+function clearWalkView(): void {
+  walkClient = null;
+  walkOp = null;
+  walkStep = -1;
+  walkOldLeaf = -1;
+  $('walkServerLogLines').textContent = '(no accesses yet)';
+  resetWalkSteps();
+  WALK_INITIAL_DETAILS.forEach((detail, index) => {
+    $(`stepDetail${index}`).textContent = detail;
+  });
+}
+
+function retireWalkVault(): void {
+  clearWalkView();
+  reportVaultReplaced('walkStatus', WALK_RESULT_BTNS);
 }
 
 function resetWalkSteps(): void {
@@ -1340,20 +1355,22 @@ async function advanceWalkStep(): Promise<void> {
     }
     case 6: {
       walkBusy = true;
-      for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn', 'walkNextBtn']) setDisabled(id, true);
+      for (const id of ['walkInitBtn', ...WALK_RESULT_BTNS]) setDisabled(id, true);
       $('walkStatus').textContent = 'Step 7/7: running the access.';
+      const activeClient = walkClient;
       try {
         const before = getServerStats();
         let resultData: Uint8Array;
         if (walkOp === 'read') {
-          resultData = await read(walkClient, 5);
+          resultData = await read(activeClient, 5);
         } else {
           const hello = textToBytes('HELLO, PATH ORAM!');
-          await write(walkClient, 5, hello);
+          await write(activeClient, 5, hello);
           resultData = hello;
         }
+        if (walkClient !== activeClient) throw new StaleVaultError();
         const after = getServerStats();
-        const bucketsPerRequest = walkClient.L + 1;
+        const bucketsPerRequest = activeClient.L + 1;
         // The retained log can drop older requests. Verify the counters, then read the tail.
         if (after.totalReads - before.totalReads === bucketsPerRequest &&
             after.totalWrites - before.totalWrites === bucketsPerRequest) {
@@ -1365,22 +1382,20 @@ async function advanceWalkStep(): Promise<void> {
         }
 
         // Now we know the actual new leaf
-        const actualNewLeaf = walkClient.positionMap.get(5) ?? -1;
+        const actualNewLeaf = activeClient.positionMap.get(5) ?? -1;
         $('stepDetail1').textContent = `position[5] ← leaf ${actualNewLeaf} (actual new mapping)`;
 
         activateStep(6);
         const displayData = JSON.stringify(bytesToText(resultData));
         $('stepDetail6').textContent =
           walkOp === 'read' ? `Returned: ${displayData}` : 'Written successfully.';
-        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(walkClient, 5, walkOldLeaf, actualNewLeaf)}`;
+        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(activeClient, 5, walkOldLeaf, actualNewLeaf)}`;
       } catch (e) {
-        $('walkServerLogLines').textContent = 'Access incomplete. No completed trace is shown.';
-        $('stepDetail6').textContent = 'No result returned.';
         if (e instanceof StaleVaultError) {
-          walkClient = null;
-          reportVaultReplaced('walkStatus', ['walkReadBtn', 'walkWriteBtn', 'walkNextBtn']);
-          $('stepDetail6').textContent = 'Aborted — the vault this walkthrough was reading is gone.';
+          retireWalkVault();
         } else {
+          $('walkServerLogLines').textContent = 'Access incomplete. No completed trace is shown.';
+          $('stepDetail6').textContent = 'No result returned.';
           $('walkStatus').textContent = `Error: ${e}`;
         }
       } finally {
@@ -1460,6 +1475,12 @@ function clearAdvSample(message: string): void {
   accessHistory.length = 0;
 }
 
+function retireAdvVault(): void {
+  advClient = null;
+  clearAdvSample('Vault replaced; no current histogram or verdict.');
+  reportVaultReplaced('advStatus', ['advRunBtn', 'advClearBtn']);
+}
+
 function updateAdvControls(busy: boolean): void {
   setDisabled('advInitBtn', busy);
   setDisabled('advRunBtn', busy || !advClient);
@@ -1472,12 +1493,18 @@ async function initAdv(): Promise<void> {
   $('advStatus').textContent = 'Initializing…';
   clearAdvSample('Initializing a new sample; no histogram or verdict yet.');
   try {
-    advClient = await initializeORAM(N, Z);
+    const nextClient = await initializeORAM(N, Z);
+    if (nextClient.serverGeneration !== getServerGeneration()) throw new StaleVaultError();
+    advClient = nextClient;
     $('advStatus').textContent = 'Initialized. Click "Run 20 Random Accesses".';
     $('advAnalysis').textContent = 'New sample initialized; no histogram or verdict yet.';
   } catch (e) {
-    $('advStatus').textContent = `Error: ${e}`;
-    $('advAnalysis').textContent = 'Initialization failed; no histogram or verdict.';
+    if (e instanceof StaleVaultError) {
+      retireAdvVault();
+    } else {
+      $('advStatus').textContent = `Error: ${e}`;
+      $('advAnalysis').textContent = 'Initialization failed; no histogram or verdict.';
+    }
   } finally {
     updateAdvControls(false);
   }
@@ -1491,15 +1518,15 @@ async function runAdvAccesses(): Promise<void> {
   $('advAnalysis').textContent = 'Collecting a sample; no current histogram or verdict.';
   try {
     await collectAdvAccesses(client);
+    if (advClient !== client) throw new StaleVaultError();
     renderAdvAnalysis();
   } catch (e) {
     if (e instanceof StaleVaultError) {
-      advClient = null;
-      reportVaultReplaced('advStatus', ['advRunBtn', 'advClearBtn']);
+      retireAdvVault();
     } else {
       $('advStatus').textContent = `Error: ${e}`;
+      clearAdvSample('Batch incomplete; sample discarded, with no histogram or verdict.');
     }
-    clearAdvSample('Batch incomplete; sample discarded, with no histogram or verdict.');
   } finally {
     updateAdvControls(false);
   }
@@ -1517,6 +1544,7 @@ async function collectAdvAccesses(client: ORAMClient): Promise<void> {
       crypto.getRandomValues(data);
       await write(client, blockId, data);
     }
+    if (advClient !== client) throw new StaleVaultError();
 
     const newLeaf = client.positionMap.get(blockId) ?? 0;
     accessHistory.push({
@@ -2148,3 +2176,9 @@ function wireButtons(): void {
 buildShell();
 setupTabs();
 wireButtons();
+
+setServerReplacementListener(() => {
+  if (client) retireTreeVault();
+  if (walkClient) retireWalkVault();
+  if (advClient) retireAdvVault();
+});

@@ -48,6 +48,12 @@ const MAX_LOG_ENTRIES = 10_000;
 
 let state: ServerState | null = null;
 let generation = 0;
+let replacementListener: (() => void) | undefined;
+
+/** Let the lesson retire views of a shared tree when it is replaced. */
+export function setServerReplacementListener(listener: () => void): void {
+  replacementListener = listener;
+}
 
 function getState(): ServerState {
   if (!state) throw new Error('Server not initialized. Call createServer() first.');
@@ -136,6 +142,7 @@ export function createServer(
     accessLog: [],
     nextRequestId: 1,
   };
+  replacementListener?.();
   return { numBuckets, numLeaves, treeHeight: L };
 }
 

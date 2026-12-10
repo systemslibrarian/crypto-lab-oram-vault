@@ -597,9 +597,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── The stale-vault refusal ───────────────────────────────────────────────
   // A later Path-based exhibit above re-provisioned the shared server, so exhibit 2's
-  // client now holds a key that decrypts nothing. Its next access must refuse.
+  // previous result and controls are withdrawn as soon as the tree is replaced.
   await openTab(1);
-  await page.locator('#stepBtn').click(HEAVY);
   await expect(page.locator('#treeStatus')).toContainText('Vault replaced', HEAVY);
   await expect(page.locator('#stepBtn')).toBeDisabled();
   await expect(page.locator('#evictionInvariant .ei-row')).toHaveCount(0);

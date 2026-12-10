@@ -82,6 +82,8 @@ npm run dev
 6. **Path vs. Hierarchy** — one workload executed by both implementations; current-run output verification, fixed all-level probes, fresh HMAC-key rebuilds, measured binary-carry spikes, client/server-state comparison and an executable skipped-probe depth leak
 7. **Distrustful Clients** — three clients with different rights over one encrypted store; the honest baseline with every release and every refusal derived from live protocol state, the executable failure of sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness with a measured rate, and twelve negative controls including stale state, wrong client, wrong entry, replay, rollback, tampering and a concurrent write
 
+The Path-based exhibits share one server tree. When an exhibit replaces that tree, the Tree, Walkthrough and live sample panels retire any views of the old tree and ask you to initialize again. Switching tabs alone preserves the current tree.
+
 ## Protocol Implementation
 
 Implements the core access shape of Algorithm 1 from the 2018 JACM paper, with added runtime validation, serialized client operations, authenticated-block failure handling, and generation checks for the demo's singleton server:

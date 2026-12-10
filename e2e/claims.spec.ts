@@ -447,7 +447,6 @@ test('regression: a replaced vault refuses to answer instead of answering wrong'
   await expect(page.locator('#advStatus')).toContainText('Initialized.', READY);
   await page.locator('#tab1').click();
 
-  await page.locator('#readBlockBtn').click();
   const status = page.locator('#treeStatus');
   await expect(status).toContainText('Vault replaced', READY);
   await expect(status).toContainText('another exhibit initialized the shared server');

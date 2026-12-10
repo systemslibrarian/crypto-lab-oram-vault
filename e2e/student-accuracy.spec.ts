@@ -341,3 +341,57 @@ test('walkthrough publishes a server trace only after an access completes', asyn
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('a replacement vault withdraws the previous tree result before any further access', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('5');
+  await page.locator('#blockValueInput').fill('CLASSROOM');
+  await page.locator('#writeBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('WRITE(block 5 = "CLASSROOM")', READY);
+  await expect(page.locator('#treeStats .stat')).toHaveCount(6);
+
+  await page.locator('#tab2').click();
+  await page.evaluate(() => {
+    const generateKey = crypto.subtle.generateKey;
+    crypto.subtle.generateKey = async () => {
+      crypto.subtle.generateKey = generateKey;
+      throw new Error('Classroom setup stopped before replacement');
+    };
+  });
+  await page.locator('#walkInitBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Classroom setup stopped');
+  await page.locator('#tab1').click();
+  await expect(page.locator('#treeStatus')).toContainText('WRITE(block 5 = "CLASSROOM")');
+  await expect(page.locator('#readBlockBtn')).toBeEnabled();
+
+  await page.locator('#tab2').click();
+  await page.locator('#walkInitBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Ready.', READY);
+  await page.locator('#walkReadBtn').click();
+  for (let step = 0; step < 6; step++) await page.locator('#walkNextBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Complete!', READY);
+  await expect(page.locator('#walkServerLogLines')).toContainText('20 encrypted blobs');
+  await page.locator('#tab1').click();
+  await expect(page.locator('#treeStatus')).toContainText('Vault replaced');
+  await expect(page.locator('#treeStatus')).not.toContainText('CLASSROOM');
+  await expect(page.locator('#treeStats .stat')).toHaveCount(0);
+  await expect(page.locator('#clientTree svg')).toHaveCount(0);
+  await expect(page.locator('#serverTree svg')).toHaveCount(0);
+  await expect(page.locator('#positionMap')).toContainText('Initialize ORAM');
+  await expect(page.locator('#serverViewBtn')).toBeDisabled();
+  await expect(page.locator('#readBlockBtn')).toBeDisabled();
+
+  await page.locator('#initBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('Initialized:', READY);
+  await page.locator('#readBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('READ(block 5) = "block-5"', READY);
+  await page.locator('#tab2').click();
+  await expect(page.locator('#walkStatus')).toContainText('Vault replaced');
+  await expect(page.locator('#walkReadBtn')).toBeDisabled();
+  await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
+  await expect(page.locator('#walkServerLogLines')).toHaveText('(no accesses yet)');
+  const accessibility = await new AxeBuilder({ page }).include('#ex2')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
