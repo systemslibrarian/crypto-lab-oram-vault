@@ -986,7 +986,7 @@ function renderPositionMap(focusBlock: number | null): void {
 
   const caption =
     lastRemap !== null && focusBlock !== null
-      ? `Block ${focusBlock} was just re-randomised in the map: leaf ${lastRemap.oldLeaf} → leaf ${lastRemap.newLeaf}. The server saw a read+write of path ${lastRemap.oldLeaf}. ${describePostAccessLocation(client, focusBlock, lastRemap.oldLeaf, lastRemap.newLeaf)} Its NEXT access will read path ${lastRemap.newLeaf} — an uncorrelated path — so the server can't link the two accesses to one logical block.`
+      ? `Block ${focusBlock} was just re-randomised in the map: leaf ${lastRemap.oldLeaf} → leaf ${lastRemap.newLeaf}. The server saw a read+write of path ${lastRemap.oldLeaf}. ${describePostAccessLocation(client, focusBlock, lastRemap.oldLeaf, lastRemap.newLeaf)} This block’s next access will read path ${lastRemap.newLeaf}, which was chosen independently. The draw can repeat a leaf. In the semi-honest server model, path labels alone do not identify the logical block, and timing and access counts remain visible.`
       : 'block → leaf. The client keeps this map private; the server never sees it. Run an access to watch a row re-randomise.';
 
   el.innerHTML = `
@@ -1097,7 +1097,8 @@ function renderEvictionInvariant(highlightLeaf: number | null, focusBlock: numbe
  * the block to newLeaf, then evicts along P(oldLeaf). The block may be written to
  * an eligible bucket on P(oldLeaf), or remain in the stash if no eligible bucket
  * has room. Its position-map entry now points to newLeaf, so its *next* access
- * will read an uncorrelated path. We show the actual post-access location.
+ * will read the independently selected path, which can be the same one.
+ * We show the actual post-access location.
  */
 function afterAccess(blockId: number, oldLeaf: number): void {
   if (!client) return;

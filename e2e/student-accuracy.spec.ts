@@ -13,6 +13,36 @@ test.beforeEach(async ({ page }) => {
   await page.goto('.');
 });
 
+test('a fresh leaf draw may repeat the previous path without identifying a record', async ({ page }) => {
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('5');
+  const row = page.getByRole('row', { name: /^B5 leaf \d+$/ });
+  const leaf = Number((await row.innerText()).match(/leaf (\d+)/)?.[1]);
+  expect(leaf).toBeGreaterThanOrEqual(0);
+  expect(leaf).toBeLessThan(16);
+  await page.evaluate((previousLeaf) => {
+    const original = Crypto.prototype.getRandomValues;
+    Crypto.prototype.getRandomValues = function <T extends ArrayBufferView | null>(values: T): T {
+      if (values instanceof Uint32Array && values.length === 1) {
+        Crypto.prototype.getRandomValues = original;
+        values[0] = previousLeaf;
+        return values;
+      }
+      return original.call(this, values) as T;
+    };
+  }, leaf);
+
+  await page.locator('#readBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('READ(block 5) = "block-5"', READY);
+  const caption = page.locator('#positionMap .pm-caption');
+  await expect(caption).toContainText(`leaf ${leaf} → leaf ${leaf}`);
+  await expect(caption).toContainText('The draw can repeat a leaf');
+  await expect(caption).toContainText('timing and access counts remain visible');
+  const scan = await new AxeBuilder({ page }).include('#positionMap')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailing NUL', async ({ page }) => {
   await initializeTree(page);
   await page.locator('#blockIdInput').fill('0');
