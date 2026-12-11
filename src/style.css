@@ -214,7 +214,7 @@ button.btn {
   min-width: 2.75rem;
 }
 button.btn:hover { background: var(--border); }
-button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+button.btn:disabled, #walkNextBtn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 button.btn.primary { background: var(--btn-primary-bg); border-color: var(--server); color: var(--on-accent); }
 button.btn.primary:hover { background: var(--btn-primary-bg-hover); }
 button.btn.accent { background: var(--btn-accent-bg); border-color: var(--client); color: var(--on-accent); }

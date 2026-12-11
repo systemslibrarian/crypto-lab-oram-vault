@@ -1280,6 +1280,7 @@ function retireWalkVault(): void {
 function resetWalkSteps(): void {
   document.querySelectorAll('.step-item').forEach((el) => {
     el.classList.remove('active', 'done');
+    el.removeAttribute('aria-current');
   });
 }
 
@@ -1287,7 +1288,12 @@ function activateStep(n: number): void {
   document.querySelectorAll('.step-item').forEach((el, i) => {
     el.classList.remove('active', 'done');
     if (i < n) el.classList.add('done');
-    if (i === n) el.classList.add('active');
+    if (i === n) {
+      el.classList.add('active');
+      el.setAttribute('aria-current', 'step');
+    } else {
+      el.removeAttribute('aria-current');
+    }
   });
 }
 
@@ -1356,7 +1362,12 @@ async function advanceWalkStep(): Promise<void> {
     }
     case 6: {
       walkBusy = true;
-      for (const id of ['walkInitBtn', ...WALK_RESULT_BTNS]) setDisabled(id, true);
+      for (const id of ['walkInitBtn', 'walkReadBtn', 'walkWriteBtn']) setDisabled(id, true);
+      const next = btn('walkNextBtn');
+      next.setAttribute('aria-disabled', 'true');
+      const retry = btn(walkOp === 'read' ? 'walkReadBtn' : 'walkWriteBtn');
+      let returnFocus = false;
+      activateStep(6);
       $('walkStatus').textContent = 'Step 7/7: running the access.';
       const activeClient = walkClient;
       try {
@@ -1386,13 +1397,13 @@ async function advanceWalkStep(): Promise<void> {
         const actualNewLeaf = activeClient.positionMap.get(5) ?? -1;
         $('stepDetail1').textContent = `position[5] ← leaf ${actualNewLeaf} (actual new mapping)`;
 
-        activateStep(6);
         const displayData = JSON.stringify(bytesToText(resultData));
         $('stepDetail6').textContent =
           walkOp === 'read' ? `Returned: ${displayData}` : 'Written successfully.';
         $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(activeClient, 5, walkOldLeaf, actualNewLeaf)}`;
       } catch (e) {
         if (e instanceof StaleVaultError) {
+          returnFocus = document.activeElement === next;
           retireWalkVault();
         } else {
           $('walkServerLogLines').textContent = 'Access incomplete. No completed trace is shown.';
@@ -1402,9 +1413,12 @@ async function advanceWalkStep(): Promise<void> {
       } finally {
         walkBusy = false;
         walkOp = null;
+        returnFocus ||= document.activeElement === next;
+        setDisabled('walkNextBtn', true);
         setDisabled('walkInitBtn', false);
         setDisabled('walkReadBtn', !walkClient);
         setDisabled('walkWriteBtn', !walkClient);
+        if (returnFocus) (walkClient ? retry : btn('walkInitBtn')).focus({ preventScroll: true });
       }
       break;
     }

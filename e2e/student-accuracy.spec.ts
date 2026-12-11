@@ -312,14 +312,20 @@ test('walkthrough publishes a server trace only after an access completes', asyn
 
   async function preview(): Promise<void> {
     await read.click();
+    const steps = page.locator('#walkSteps li');
+    await expect(steps.nth(0)).toHaveAttribute('aria-current', 'step');
     for (let i = 0; i < 5; i++) await next.click();
     await expect(status).toContainText('Step 6/7 preview');
+    await expect(steps.nth(5)).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('#walkSteps [aria-current="step"]')).toHaveCount(1);
     await expect(log).toHaveText('(no current access yet)');
   }
 
   await preview();
-  await next.click();
+  await next.press('Enter');
   await expect(status).toContainText('Complete!', READY);
+  await expect(read).toBeFocused();
+  await expect(page.locator('#walkSteps li').nth(6)).toHaveAttribute('aria-current', 'step');
   await expect(log).toContainText('WRITE: buckets');
   await expect(page.locator('#stepDetail6')).toContainText('Returned:');
 
@@ -356,17 +362,21 @@ test('walkthrough publishes a server trace only after an access completes', asyn
       throw new Error('Classroom access did not complete');
     };
   });
-  await next.click();
+  await next.press('Enter');
   await expect(status).toHaveText('Step 7/7: running the access.');
   await expect(log).toHaveText('(no current access yet)');
   await expect(read).toBeDisabled();
   await expect(next).toBeDisabled();
+  await expect(next).toBeFocused();
+  await expect(page.locator('#walkSteps li').nth(6)).toHaveAttribute('aria-current', 'step');
+  await page.keyboard.press('Enter');
   await page.evaluate(() => window.dispatchEvent(new Event('fail-walk-read')));
   await expect(status).toContainText('Encrypted block failed AES-GCM authentication');
   await expect(log).toHaveText('Access incomplete. No completed trace is shown.');
   await expect(page.locator('#stepDetail6')).toHaveText('No result returned.');
   await expect(next).toBeDisabled();
   await expect(read).toBeEnabled();
+  await expect(read).toBeFocused();
   const scan = await new AxeBuilder({ page }).include('#walkStatus').include('#walkServerLog')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
