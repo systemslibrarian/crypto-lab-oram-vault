@@ -595,6 +595,28 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#mcViews')).toContainText('Omniscient teaching view');
   await scanAt('exhibit 7: every control run, server and teaching views separated');
 
+  // ── Challenge: completed Python experiment and named error ───────────────
+  await page.locator('#tab7').click();
+  await expect(page.locator('#tab7')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#challenge')).toBeVisible();
+  await page.locator('#student-exercise').selectOption('plain');
+  await page.locator('#student-code').fill(
+    'def adversary(oracle) -> int:\n' +
+    '    view = oracle.challenge({"left": [0], "right": [15]})\n' +
+    '    return 1 if view["events"][0]["bucket_ids"][0] == 15 else 0\n',
+  );
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', HEAVY);
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: direct-address distinguisher completed');
+
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 2\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', HEAVY);
+  await expect(page.locator('#student-state')).toContainText('must return the number 0 or 1');
+  await scanAt('Challenge: wrong return type fails closed');
+
   // ── The stale-vault refusal ───────────────────────────────────────────────
   // A later Path-based exhibit above re-provisioned the shared server, so exhibit 2's
   // previous result and controls are withdrawn as soon as the tree is replaced.

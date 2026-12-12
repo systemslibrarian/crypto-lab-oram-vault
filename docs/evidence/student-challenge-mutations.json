@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "generatedUtc": "2026-12-12T12:10:18.297Z",
+  "baselineCommit": "6a82748b55ca3d5dcd45d9b672da68fe2627df3c",
+  "source": "src/challenge/oram-game.ts",
+  "baseline": {
+    "command": "npm run build",
+    "status": 0,
+    "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 176ms\n",
+    "entry": "index-D-f5Vc5c.js",
+    "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965",
+    "test": {
+      "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t ORAM Challenge contract --reporter=dot",
+      "status": 0,
+      "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n·····\n\n Test Files  1 passed (1)\n      Tests  5 passed (5)\n   Start at  07:10:19\n   Duration  79ms (tests 33%, import 31%, transform 23%, worker 13%)\n\n"
+    }
+  },
+  "mutations": [
+    {
+      "id": "hide-direct-address",
+      "from": "    { operation: 'read' as const, bucket_ids: [blockId] },",
+      "to": "    { operation: 'read' as const, bucket_ids: [blockId * 0] },",
+      "owner": "plain control exposes exactly the selected logical schedule",
+      "mutatedBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CHikL9GF.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-B-xQ4J_r.js          223.51 kB │ gzip:    70.56 kB │ map: 612.69 kB\n\n✓ built in 157ms\n",
+        "entry": "index-B-xQ4J_r.js",
+        "sha256": "7d56123260b18427efd9e2e754aebbb8360a3df069e3177548959a85a1ffc51f"
+      },
+      "test": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t plain control exposes exactly the selected logical schedule --reporter=dot",
+        "status": 1,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n-x---\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 skipped (5)\n   Start at  07:10:19\n   Duration  77ms (import 34%, tests 31%, transform 24%, worker 11%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/challenge/oram-game.test.ts > ORAM Challenge contract > plain control exposes exactly the selected logical schedule\nAssertionError: expected [ +0, +0, +0, 2 ] to deeply equal [ +0, +0, 2, 2 ]\n\n- Expected\n+ Received\n\n  [\n    0,\n    0,\n-   2,\n+   0,\n    2,\n  ]\n\n ❯ src/challenge/oram-game.test.ts:26:63\n     24|       };\n     25|       expect(view.mode).toBe('plain');\n     26|       expect(view.events.map((event) => event.bucket_ids[0])).toEqual(…\n       |                                                               ^\n     27|       expect((await game.finish(bit)).won).toBe(true);\n     28|     }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      },
+      "restoredBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 156ms\n",
+        "entry": "index-D-f5Vc5c.js",
+        "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965"
+      },
+      "restoredTest": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t plain control exposes exactly the selected logical schedule --reporter=dot",
+        "status": 0,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n-·---\n\n Test Files  1 passed (1)\n      Tests  1 passed | 4 skipped (5)\n   Start at  07:10:20\n   Duration  74ms (import 43%, transform 26%, tests 17%, worker 14%, environment 1%)\n\n"
+      }
+    },
+    {
+      "id": "reverse-hidden-schedule",
+      "from": "        const chosen = bit === 0 ? schedules.left : schedules.right;",
+      "to": "        const chosen = bit === 0 ? schedules.right : schedules.left;",
+      "owner": "Path mode returns only worker-produced physical events",
+      "mutatedBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-BJR7d_jr.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-fyNIyVD7.js          223.51 kB │ gzip:    70.56 kB │ map: 612.68 kB\n\n✓ built in 156ms\n",
+        "entry": "index-fyNIyVD7.js",
+        "sha256": "3e09fd510052e9760e37fa949a52dfd2fbb2cd57bb4254762199ee2c3402fc3f"
+      },
+      "test": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t Path mode returns only worker-produced physical events --reporter=dot",
+        "status": 1,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n--x--\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 skipped (5)\n   Start at  07:10:21\n   Duration  79ms (transform 33%, import 29%, tests 27%, worker 10%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/challenge/oram-game.test.ts > ORAM Challenge contract > Path mode returns only worker-produced physical events\nAssertionError: expected [ [ +0 ] ] to deeply equal [ [ 15 ] ]\n\n- Expected\n+ Received\n\n  [\n    [\n-     15,\n+     0,\n    ],\n  ]\n\n ❯ src/challenge/oram-game.test.ts:41:18\n     39|     });\n     40|     const view = await game.oracles.challenge({ left: [0], right: [15]…\n     41|     expect(seen).toEqual([[15]]);\n       |                  ^\n     42|     expect(view).toEqual({ mode: 'path', events: pathEvents });\n     43|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      },
+      "restoredBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 158ms\n",
+        "entry": "index-D-f5Vc5c.js",
+        "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965"
+      },
+      "restoredTest": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t Path mode returns only worker-produced physical events --reporter=dot",
+        "status": 0,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n--·--\n\n Test Files  1 passed (1)\n      Tests  1 passed | 4 skipped (5)\n   Start at  07:10:21\n   Duration  77ms (import 43%, transform 26%, tests 15%, worker 15%, environment 1%)\n\n"
+      }
+    },
+    {
+      "id": "remove-query-budget",
+      "from": "        if (queried) return fail(new Error('This game allows one challenge call.'));",
+      "to": "        if (queried && false) return fail(new Error('This game allows one challenge call.'));",
+      "owner": "validates schedules, query budget and result type fail-closed",
+      "mutatedBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CmDkPXU1.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-DRTo_00P.js          223.44 kB │ gzip:    70.52 kB │ map: 612.61 kB\n\n✓ built in 160ms\n",
+        "entry": "index-DRTo_00P.js",
+        "sha256": "18ed297d534f5f127d97d5fcf869a5ea611bae52e649001dc3249fb8c3c1e2c1"
+      },
+      "test": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t validates schedules, query budget and result type fail-closed --reporter=dot",
+        "status": 1,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n---x-\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 skipped (5)\n   Start at  07:10:22\n   Duration  79ms (tests 39%, import 31%, transform 20%, worker 10%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/challenge/oram-game.test.ts > ORAM Challenge contract > validates schedules, query budget and result type fail-closed\nAssertionError: promise resolved \"{ mode: 'plain', …(1) }\" instead of rejecting\n\n- Expected\n+ Received\n\n- Error {\n-   \"message\": \"rejected promise\",\n+ {\n+   \"events\": [\n+     {\n+       \"bucket_ids\": [\n+         0,\n+       ],\n+       \"operation\": \"read\",\n+     },\n+     {\n+       \"bucket_ids\": [\n+         0,\n+       ],\n+       \"operation\": \"write\",\n+     },\n+   ],\n+   \"mode\": \"plain\",\n  }\n\n ❯ src/challenge/oram-game.test.ts:53:72\n     51|     const repeated = createOramChallenge('plain', { randomBit: () => 0…\n     52|     await repeated.oracles.challenge({ left: [0], right: [1] });\n     53|     await expect(repeated.oracles.challenge({ left: [0], right: [1] })…\n       |                                                                        ^\n     54|     for (const answer of [true, false, -1, 2, '0', null]) {\n     55|       expect(() => createOramChallenge('plain').parseResult(answer)).t…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      },
+      "restoredBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 167ms\n",
+        "entry": "index-D-f5Vc5c.js",
+        "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965"
+      },
+      "restoredTest": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t validates schedules, query budget and result type fail-closed --reporter=dot",
+        "status": 0,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n---·-\n\n Test Files  1 passed (1)\n      Tests  1 passed | 4 skipped (5)\n   Start at  07:10:23\n   Duration  75ms (import 35%, tests 31%, transform 22%, worker 11%, environment 1%)\n\n"
+      }
+    },
+    {
+      "id": "accept-non-bit-result",
+      "from": "  if (raw === 0 || raw === 1) return raw;",
+      "to": "  if (raw === 0 || raw === 1 || raw === 2) return raw as 0 | 1;",
+      "owner": "validates schedules, query budget and result type fail-closed",
+      "mutatedBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-BPwbb9Em.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-DxjXXvet.js          223.52 kB │ gzip:    70.56 kB │ map: 612.71 kB\n\n✓ built in 158ms\n",
+        "entry": "index-DxjXXvet.js",
+        "sha256": "bc69f42a33974f19907c97ad0183ba82721db33f077555fc28af712b503ebf25"
+      },
+      "test": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t validates schedules, query budget and result type fail-closed --reporter=dot",
+        "status": 1,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n---x-\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 skipped (5)\n   Start at  07:10:23\n   Duration  80ms (tests 40%, import 30%, transform 20%, worker 10%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/challenge/oram-game.test.ts > ORAM Challenge contract > validates schedules, query budget and result type fail-closed\nAssertionError: expected [Function] to throw an error\n\n- Expected:\nnull\n\n+ Received:\nundefined\n\n ❯ src/challenge/oram-game.test.ts:55:70\n     53|     await expect(repeated.oracles.challenge({ left: [0], right: [1] })…\n     54|     for (const answer of [true, false, -1, 2, '0', null]) {\n     55|       expect(() => createOramChallenge('plain').parseResult(answer)).t…\n       |                                                                      ^\n     56|     }\n     57|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      },
+      "restoredBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 156ms\n",
+        "entry": "index-D-f5Vc5c.js",
+        "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965"
+      },
+      "restoredTest": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t validates schedules, query budget and result type fail-closed --reporter=dot",
+        "status": 0,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n---·-\n\n Test Files  1 passed (1)\n      Tests  1 passed | 4 skipped (5)\n   Start at  07:10:24\n   Duration  75ms (import 34%, tests 31%, transform 22%, worker 12%)\n\n"
+      }
+    },
+    {
+      "id": "invert-win-condition",
+      "from": "        won: guess === bit,",
+      "to": "        won: guess !== bit,",
+      "owner": "checker and rendered title agree",
+      "mutatedBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CV4uw3a4.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-Jx_39-QY.js          223.51 kB │ gzip:    70.56 kB │ map: 612.68 kB\n\n✓ built in 175ms\n",
+        "entry": "index-Jx_39-QY.js",
+        "sha256": "9051437f9ea76eef53771f490b99c1ec73d15c1e8a243ab85ac25f072915bb4f"
+      },
+      "test": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t checker and rendered title agree --reporter=dot",
+        "status": 1,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n----x\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 skipped (5)\n   Start at  07:10:25\n   Duration  80ms (transform 37%, tests 28%, import 26%, worker 9%)\n\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/challenge/oram-game.test.ts > ORAM Challenge contract > checker and rendered title agree\nAssertionError: expected { won: false, …(5) } to match object { won: true, …(1) }\n(7 matching properties omitted from actual)\n\n- Expected\n+ Received\n\n  {\n    \"title\": \"Correct hidden schedule\",\n-   \"won\": true,\n+   \"won\": false,\n  }\n\n ❯ src/challenge/oram-game.test.ts:61:21\n     59|   it('checker and rendered title agree', async () => {\n     60|     const correct = await createOramChallenge('plain', { randomBit: ()…\n     61|     expect(correct).toMatchObject({ won: true, title: 'Correct hidden …\n       |                     ^\n     62|     const wrong = await createOramChallenge('plain', { randomBit: () =…\n     63|     expect(wrong).toMatchObject({ won: false, title: 'Incorrect hidden…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      },
+      "restoredBuild": {
+        "command": "npm run build",
+        "status": 0,
+        "output": "\n> crypto-lab-oram-vault@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 46 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/pyodide/pyodide-lock.json           0.11 kB │ gzip:     0.11 kB\ndist/index.html                          6.04 kB │ gzip:     2.53 kB\ndist/assets/oram-worker-CQOD4jJg.js      9.08 kB\ndist/oram-vault-python-kit.zip          16.32 kB\ndist/pyodide/pyodide.mjs                17.72 kB\ndist/pyodide/pyodide.asm.mjs         1,250.25 kB\ndist/pyodide/python_stdlib.zip       2,545.55 kB\ndist/pyodide/pyodide.asm.wasm        9,597.89 kB │ gzip: 3,613.49 kB\ndist/assets/index-C0cvhOf9.css          34.68 kB │ gzip:     7.17 kB\ndist/assets/runtime-CCQ_sUsb.js         26.33 kB │ gzip:     9.42 kB │ map:  34.57 kB\ndist/assets/index-D-f5Vc5c.js          223.51 kB │ gzip:    70.55 kB │ map: 612.68 kB\n\n✓ built in 157ms\n",
+        "entry": "index-D-f5Vc5c.js",
+        "sha256": "94f27ae1c172631d974f502cd4c2a997ce231a1db27e756e0ae6ea6d103be965"
+      },
+      "restoredTest": {
+        "command": "/Users/gmcas/repos/crypto-lab-oram-vault/node_modules/.bin/vitest run src/challenge/oram-game.test.ts -t checker and rendered title agree --reporter=dot",
+        "status": 0,
+        "output": "\n RUN  v5.1.2 /Users/gmcas/repos/crypto-lab-oram-vault\n\n----·\n\n Test Files  1 passed (1)\n      Tests  1 passed | 4 skipped (5)\n   Start at  07:10:25\n   Duration  72ms (import 43%, transform 26%, tests 16%, worker 14%, environment 1%)\n\n"
+      }
+    }
+  ]
+}

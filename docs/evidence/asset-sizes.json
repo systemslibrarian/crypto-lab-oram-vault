@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "measuredUtc": "2026-12-12T12:11:37.152Z",
+  "baselineCommit": "f0263da788ab831fdcff18a83e97633f4550899b",
+  "implementationCommit": "6a82748b55ca3d5dcd45d9b672da68fe2627df3c",
+  "measurement": "Raw file bytes and gzipSync bytes. Initial includes HTML and index JS/CSS; lazy Python and ORAM worker assets are separate.",
+  "baselineInitial": {
+    "files": [
+      {
+        "file": "index.html",
+        "raw": 6042,
+        "gzip": 2532
+      },
+      {
+        "file": "assets/index-N0tH83XP.css",
+        "raw": 12375,
+        "gzip": 3490
+      },
+      {
+        "file": "assets/index-zVplgV3U.js",
+        "raw": 145303,
+        "gzip": 44583
+      }
+    ],
+    "raw": 163720,
+    "gzip": 50605
+  },
+  "currentInitial": {
+    "files": [
+      {
+        "file": "index.html",
+        "raw": 6042,
+        "gzip": 2530
+      },
+      {
+        "file": "assets/index-C0cvhOf9.css",
+        "raw": 34686,
+        "gzip": 7174
+      },
+      {
+        "file": "assets/index-D-f5Vc5c.js",
+        "raw": 223513,
+        "gzip": 69895
+      }
+    ],
+    "raw": 264241,
+    "gzip": 79599
+  },
+  "initialIncrease": {
+    "raw": 100521,
+    "gzip": 28994
+  },
+  "deferredRuntime": {
+    "files": [
+      {
+        "file": "pyodide/pyodide-lock.json",
+        "raw": 111,
+        "gzip": 114
+      },
+      {
+        "file": "pyodide/pyodide.asm.mjs",
+        "raw": 1250259,
+        "gzip": 260094
+      },
+      {
+        "file": "pyodide/pyodide.asm.wasm",
+        "raw": 9597892,
+        "gzip": 3546144
+      },
+      {
+        "file": "pyodide/pyodide.mjs",
+        "raw": 17721,
+        "gzip": 7059
+      },
+      {
+        "file": "pyodide/python_stdlib.zip",
+        "raw": 2545550,
+        "gzip": 2503171
+      },
+      {
+        "file": "assets/oram-worker-CQOD4jJg.js",
+        "raw": 9084,
+        "gzip": 3363
+      },
+      {
+        "file": "assets/runtime-CCQ_sUsb.js",
+        "raw": 26336,
+        "gzip": 9381
+      }
+    ],
+    "raw": 13446953,
+    "gzip": 6329326
+  },
+  "pythonKit": {
+    "file": "oram-vault-python-kit.zip",
+    "raw": 16322,
+    "gzip": 5151
+  }
+}

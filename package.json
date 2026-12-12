@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:mutation": "node scripts/mutations.mjs",
+    "test:challenge-mutation": "node scripts/challenge-mutation-evidence.mjs",
     "test:workflow": "node --test tests/workflow-controls.test.mjs",
     "test:reading": "node tools/reading-sync.mjs check",
     "test:watch": "vitest",
