@@ -435,3 +435,33 @@ test('a replacement vault withdraws the previous tree result before any further 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(accessibility.violations).toEqual([]);
 });
+
+test('the hierarchy link opens the comparison and warns before replacing the shared vault', async ({ page }) => {
+  await page.goto('./#ex5');
+  await expect(page.locator('#tab5')).toHaveAttribute('aria-selected', 'true');
+  const run = page.getByRole('button', { name: 'Run same workload through both' });
+  await expect(run).toHaveAccessibleDescription(/replaces any shared vault from the other exhibits/);
+  await expect(page.locator('#hierStatus')).toHaveText('Not yet run.');
+
+  await initializeTree(page);
+  await page.locator('#blockIdInput').fill('5');
+  await page.locator('#blockValueInput').fill('CLASSROOM');
+  await page.locator('#writeBlockBtn').click();
+  await expect(page.locator('#treeStatus')).toContainText('WRITE(block 5 = "CLASSROOM")', READY);
+
+  await page.locator('#tab5').click();
+  await run.press('Enter');
+  await expect(page.locator('#hierStatus')).toContainText('8 workload operations measured and 16/16 blocks', READY);
+  await expect(page.locator('#hierComparisonBody tr')).toHaveCount(8);
+  await expect(page.locator('#hierComparisonBody tr').first()).toContainText('20 read + 20 write = 40');
+  await expect(page.locator('#hierComparisonBody tr').first().locator('td').nth(5)).toHaveText('62');
+  await page.locator('#tab1').click();
+  await expect(page.locator('#treeStatus')).toContainText('Vault replaced');
+  await expect(page.locator('#treeStatus')).not.toContainText('CLASSROOM');
+  await expect(page.locator('#readBlockBtn')).toBeDisabled();
+
+  await page.locator('#tab5').click();
+  const scan = await new AxeBuilder({ page }).include('#ex5')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

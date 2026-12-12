@@ -189,9 +189,9 @@ Friday    14:09  READ location 23 → [ciphertext D]</div></div>
 Friday afternoon spike across 3 locations:
 → A change in activity. The trace gives no diagnosis.
 
-Access frequency → which records matter most
-Time-of-day → behavioral schedule
-Sudden access clusters → significant life events
+Access frequency → which storage locations recur
+Time-of-day → when activity usually occurs
+Sudden access clusters → whether activity changed
 
 The server never decrypted a single byte.
 It learned which locations repeat and when activity clusters.</div></div>
@@ -502,8 +502,9 @@ function exhibit5(): string {
     <p>The storage observer receives only physical level/bucket coordinates, transfer sizes, ordering, and public rebuild phases. Logical block labels, real-versus-dummy probe kind, HMAC keys, plaintext and hit state stay in the trusted browser module. That module boundary is informational, not process isolation.</p>
   </div>
 
+  <p id="hierVaultScope">This comparison creates a fresh Path ORAM vault and replaces any shared vault from the other exhibits. Their current tree, walkthrough and sample are cleared when replacement succeeds.</p>
   <div class="btn-row">
-    <button class="btn primary" id="hierRunBtn">Run same workload through both</button>
+    <button class="btn primary" id="hierRunBtn" aria-describedby="hierVaultScope">Run same workload through both</button>
   </div>
   <div role="status" aria-live="polite" class="status-bar" id="hierStatus">Not yet run.</div>
 
@@ -1747,8 +1748,15 @@ function setupTabs(): void {
     });
   });
 
-  // Init tabindex on inactive tabs
-  tabs.forEach((t, i) => t.setAttribute('tabindex', i === 0 ? '0' : '-1'));
+  function activateLinkedPanel(): void {
+    const target = document.getElementById(location.hash.slice(1));
+    const index = panels.findIndex((panel) => target && panel.contains(target));
+    if (index >= 0) activateTab(index);
+  }
+
+  activateTab(0);
+  activateLinkedPanel();
+  window.addEventListener('hashchange', activateLinkedPanel);
 
   activateTabExternal = (idx: number): void => {
     activateTab(idx);

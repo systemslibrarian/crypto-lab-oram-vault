@@ -107,6 +107,8 @@ supported 2³² encryptions under one generated key cannot reuse a GCM nonce. Th
 same-origin-code limitation above still applies: this module rule is not misuse
 resistance against code that can reach client state.
 
+The comparison creates a fresh Path ORAM vault. This replaces any shared Path ORAM vault from the other exhibits, whose active views are cleared when replacement succeeds. The hierarchy has its own store.
+
 The bounded hierarchical route follows this finite schedule:
 
 ```
