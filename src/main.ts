@@ -408,7 +408,7 @@ function exhibit4(): string {
   <h2>Costs and When ORAM Is Worth It</h2>
   <p>Path ORAM trades bandwidth, client state and computation for hiding logical block choices in its stated semi-honest-server model.</p>
 
-  <div class="costs-wrap">
+  <div class="costs-wrap" tabindex="0" role="region" aria-label="Plain encrypted storage and Path ORAM costs">
     <table class="costs">
       <thead>
         <tr>
@@ -423,13 +423,13 @@ function exhibit4(): string {
         <tr><td>Total block slots per logical access</td><td>1 slot</td><td>${2 * Z * (L + 1)} slots (${2 * Z * (L + 1)}× the one-slot baseline)</td></tr>
         <tr><td>Client storage</td><td>O(1)</td><td>${N} leaf labels × ${L} bits = ${N * L} packed position-map bits, plus the AES key and stash (actual JS objects can use more memory)</td></tr>
         <tr><td>Server storage</td><td>O(N)</td><td>O(N) &mdash; ${NUM_BUCKETS} buckets × ${Z} slots = ${NUM_BUCKETS * Z} slots (~${(NUM_BUCKETS * Z / N).toFixed(2)}N here)</td></tr>
-        <tr><td>Access pattern leakage</td><td style="color:var(--server)">Full leakage</td><td style="color:var(--stash)">Logical pattern hidden<a href="#caveats" aria-label="See residual leakage caveats" class="caveat-mark" style="color:var(--text2)"></a></td></tr>
+        <tr><td>Access pattern leakage</td><td style="color:var(--server)">Logical block addresses and read/write choices visible</td><td style="color:var(--stash)">Logical block addresses and read/write choices hidden<a href="#caveats" aria-label="See residual leakage caveats" class="caveat-mark" style="color:var(--text2)"></a></td></tr>
         <tr><td>Implementation complexity</td><td>Trivial</td><td>Moderate (16-line pseudocode)</td></tr>
       </tbody>
     </table>
   </div>
   <p>These counts compare transferred block slots for one logical read or write. Bytes depend on the serialized block format. Network round trips depend on how requests are batched.</p>
-  <p style="font-size:0.78rem;margin-top:0.4rem"><span aria-hidden="true">*</span> Hidden under a <strong>semi-honest</strong> server: the server sees a uniform, independent path each access, but the <em>number and timing</em> of accesses and rare stash overflow are residual channels. See <a class="footer-link" href="#caveats" id="ex4CaveatsLink">Security Caveats</a> below.</p>
+  <p style="font-size:0.78rem;margin-top:0.4rem"><span aria-hidden="true">*</span> Both columns assume encrypted block contents. In Path ORAM's <strong>semi-honest</strong> model, logical choices are hidden when comparing access sequences of equal length. The server sees a fresh, independently uniform path for each access. The <em>number and timing</em> of accesses and rare stash overflow are residual channels. See <a class="footer-link" href="#caveats" id="ex4CaveatsLink">Security Caveats</a> below.</p>
 
   <div class="two-col">
     <div class="card">

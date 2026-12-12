@@ -787,6 +787,14 @@ test('the costs table arithmetic matches the ORAM the demo actually runs', async
   expect(storage).toContain(`~${(p.capacity / p.N).toFixed(2)}N here`);
 
   // The caveat marker must lead to the caveats it promises.
+  const costs = page.getByRole('region', { name: 'Plain encrypted storage and Path ORAM costs' });
+  await costs.focus();
+  await expect(costs).toBeFocused();
+  const leakage = costs.getByRole('row', { name: /Access pattern leakage/ });
+  await expect(leakage.getByRole('cell').nth(1)).toHaveText('Logical block addresses and read/write choices visible');
+  await expect(leakage.getByRole('cell').nth(2)).toContainText('Logical block addresses and read/write choices hidden');
+  await expect(page.locator('#ex4')).toContainText('Both columns assume encrypted block contents.');
+  await expect(page.locator('#ex4')).toContainText('comparing access sequences of equal length');
   await expect(page.locator('#ex4 #caveats')).toBeVisible();
   await expect(page.locator('#ex4CaveatsLink')).toHaveAttribute('href', '#caveats');
 
