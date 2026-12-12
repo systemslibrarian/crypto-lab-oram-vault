@@ -507,9 +507,10 @@ function exhibit5(): string {
     <button class="btn primary" id="hierRunBtn" aria-describedby="hierVaultScope">Run same workload through both</button>
   </div>
   <div role="status" aria-live="polite" class="status-bar" id="hierStatus">Not yet run.</div>
+  <p id="hierTrafficScope">The table counts traffic for the eight displayed operations. It excludes vault initialization and the final check that rereads all 16 blocks in each vault.</p>
 
   <div class="costs-wrap" tabindex="0" role="region" aria-label="Measured Path ORAM and hierarchical ORAM traffic">
-    <table class="costs comparison-table" id="hierComparisonTable">
+    <table class="costs comparison-table" id="hierComparisonTable" aria-describedby="hierTrafficScope">
       <thead>
         <tr>
           <th scope="col">#</th>
@@ -529,7 +530,7 @@ function exhibit5(): string {
   </div>
   <div class="two-col" id="hierSummary" aria-live="polite">
     <div class="card"><div class="panel-label">Independent verification</div><p>Pending: after the eight displayed operations, the runner reads all 16 logical blocks from both constructions and compares them with a separate reference map.</p></div>
-    <div class="card"><div class="panel-label">What traffic means</div><p>Path figures count encrypted slots in its actual bucket log. Hierarchy lookup and rebuild figures sum its physical server events. Initialization and the final verification sweep are excluded from the displayed workload rows.</p></div>
+    <div class="card"><div class="panel-label">What traffic means</div><p>Path figures count encrypted slots in its actual bucket log. Hierarchy lookup and rebuild figures sum its physical server events.</p></div>
   </div>
 
   <h3>Negative control: stop probing after a hit</h3>

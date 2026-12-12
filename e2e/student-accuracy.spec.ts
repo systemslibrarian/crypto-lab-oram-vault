@@ -251,6 +251,10 @@ test('the ordinary comparison describes the demo stash and measures both routes'
   await expect(summary).toContainText('client stash with no enforced capacity');
   await expect(summary).toContainText('341 server slots');
   await expect(page.locator('#hierComparisonBody tr')).toHaveCount(8);
+  await expect(page.locator('#hierTrafficScope')).toBeVisible();
+  await expect(page.locator('#hierComparisonTable')).toHaveAccessibleDescription(
+    /excludes vault initialization and the final check that rereads all 16 blocks in each vault/,
+  );
 
   const { violations } = await new AxeBuilder({ page })
     .include('#hierSummary')
