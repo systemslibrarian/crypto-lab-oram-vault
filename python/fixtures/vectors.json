@@ -1,0 +1,53 @@
+[
+  {
+    "name": "plain-right-two-reads",
+    "mode": "plain",
+    "bit": 1,
+    "left": [0, 4],
+    "right": [15, 7],
+    "leaves": [],
+    "view": {
+      "mode": "plain",
+      "events": [
+        { "operation": "read", "bucket_ids": [15] },
+        { "operation": "write", "bucket_ids": [15] },
+        { "operation": "read", "bucket_ids": [7] },
+        { "operation": "write", "bucket_ids": [7] }
+      ]
+    }
+  },
+  {
+    "name": "path-left-repeated-read",
+    "mode": "path",
+    "bit": 0,
+    "left": [0, 0],
+    "right": [15, 0],
+    "leaves": [0, 15],
+    "view": {
+      "mode": "path",
+      "events": [
+        { "operation": "read", "bucket_ids": [0, 1, 3, 7, 15] },
+        { "operation": "write", "bucket_ids": [0, 1, 3, 7, 15] },
+        { "operation": "read", "bucket_ids": [0, 2, 6, 14, 30] },
+        { "operation": "write", "bucket_ids": [0, 2, 6, 14, 30] }
+      ]
+    }
+  },
+  {
+    "name": "path-right-distinct-reads",
+    "mode": "path",
+    "bit": 1,
+    "left": [2, 3],
+    "right": [3, 2],
+    "leaves": [5, 10],
+    "view": {
+      "mode": "path",
+      "events": [
+        { "operation": "read", "bucket_ids": [0, 1, 4, 9, 20] },
+        { "operation": "write", "bucket_ids": [0, 1, 4, 9, 20] },
+        { "operation": "read", "bucket_ids": [0, 2, 5, 12, 25] },
+        { "operation": "write", "bucket_ids": [0, 2, 5, 12, 25] }
+      ]
+    }
+  }
+]

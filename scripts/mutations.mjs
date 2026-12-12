@@ -9,6 +9,47 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const vitest = join(root, 'node_modules', '.bin', 'vitest');
 
 const mutations = [
+  // ── Shared Python Challenge (Tier A distinguishing checker) ─────────────
+  {
+    name: 'direct-address control hides every selected logical address',
+    file: 'src/challenge/oram-game.ts',
+    from: "    { operation: 'read' as const, bucket_ids: [blockId] },",
+    to: "    { operation: 'read' as const, bucket_ids: [blockId * 0] },",
+    spec: 'src/challenge/oram-game.test.ts',
+    test: 'plain control exposes exactly the selected logical schedule',
+  },
+  {
+    name: 'hidden schedule selection reverses the fair challenge bit',
+    file: 'src/challenge/oram-game.ts',
+    from: '        const chosen = bit === 0 ? schedules.left : schedules.right;',
+    to: '        const chosen = bit === 0 ? schedules.right : schedules.left;',
+    spec: 'src/challenge/oram-game.test.ts',
+    test: 'Path mode returns only worker-produced physical events',
+  },
+  {
+    name: 'one-query budget accepts a duplicate challenge',
+    file: 'src/challenge/oram-game.ts',
+    from: "        if (queried) return fail(new Error('This game allows one challenge call.'));",
+    to: "        if (queried && false) return fail(new Error('This game allows one challenge call.'));",
+    spec: 'src/challenge/oram-game.test.ts',
+    test: 'validates schedules, query budget and result type fail-closed',
+  },
+  {
+    name: 'Challenge return checker accepts the integer two as a bit',
+    file: 'src/challenge/oram-game.ts',
+    from: '  if (raw === 0 || raw === 1) return raw;',
+    to: '  if (raw === 0 || raw === 1 || raw === 2) return raw as 0 | 1;',
+    spec: 'src/challenge/oram-game.test.ts',
+    test: 'validates schedules, query budget and result type fail-closed',
+  },
+  {
+    name: 'distinguishing win condition rewards the wrong hidden bit',
+    file: 'src/challenge/oram-game.ts',
+    from: '        won: guess === bit,',
+    to: '        won: guess !== bit,',
+    spec: 'src/challenge/oram-game.test.ts',
+    test: 'checker and rendered title agree',
+  },
   {
     name: 'level buckets stop carrying the declared bounded capacity',
     file: 'src/hierarchical/client.ts',

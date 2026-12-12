@@ -36,6 +36,7 @@
   --btn-primary-bg-hover: #6a2ba8;
   --btn-accent-bg: var(--client-dim);
   --btn-accent-bg-hover: #00697d;
+  --challenge-accent-ink: #071014;
   color-scheme: dark;
 }
 
@@ -67,6 +68,7 @@
   --stash-dim: #a0f0cc;
   --gold-dim: #f0d060;
   --real: #2255dd;
+  --challenge-accent-ink: #ffffff;
 }
 
 /* Own the root background-color so overscroll / html gaps never expose a
@@ -154,6 +156,72 @@ main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
 
 section.exhibit { display: none; }
 section.exhibit.active { display: block; }
+
+.challenge-callout {
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--control-border);
+  border-left: 4px solid var(--client);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+
+.challenge-callout a {
+  display: block;
+  padding: 0.8rem 1rem;
+  color: var(--text);
+  font: 700 0.88rem/1.5 var(--mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.challenge-host.student-workspace {
+  --bg-raised: var(--bg2);
+  --surface: var(--bg2);
+  --surface-2: var(--bg3);
+  --surface-3: var(--bg3);
+  --text-dim: var(--text2);
+  --text-muted: var(--text2);
+  --accent: var(--client);
+  --accent-hover: var(--ink-client);
+  --accent-ink: var(--challenge-accent-ink);
+  --neutral: var(--text2);
+  --neutral-bg: var(--bg3);
+  --warning: var(--gold);
+  --warning-bg: var(--gold-dim);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#lecture-reading {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+}
+
+#lecture-reading > p,
+#lecture-reading .reading-why { color: var(--text2); }
+
+#lecture-reading .reading-list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.4rem;
+}
+
+#lecture-reading .reading-list li { line-height: 1.6; }
+
+#lecture-reading .reading-refs {
+  display: block;
+  color: var(--ink-client);
+  font: 700 0.76rem/1.5 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+#lecture-reading a {
+  color: var(--ink-client);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 h2 { font-size: 1.3rem; margin-bottom: 0.4rem; color: var(--client); }
 h3 { font-size: 1rem; margin: 1.2rem 0 0.4rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }

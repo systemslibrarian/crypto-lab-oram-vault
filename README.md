@@ -4,6 +4,11 @@
 
 **Browser-based ORAM lab** implementing Path ORAM from Stefanov et al. "Path ORAM: An Extremely Simple Oblivious RAM Protocol" (CCS 2013, JACM 2018) and a bounded hierarchical-ORAM teaching adaptation grounded in Alibi §2.5/Figure 2 and Goodrich–Mitzenmacher §5/Figure 2.
 
+Its Python-only Challenge lets students submit a direct-address distinguisher as
+an exact positive control, then run the same hidden-schedule game against the
+lab's real Path ORAM in an isolated Worker. A dependency-free take-home kit
+mirrors the game and server-visible trace contract.
+
 A fully interactive browser demo of Path ORAM — an Oblivious RAM construction that hides which logical block a client accesses from a storage server in the protocol's stated model. Encryption hides data contents; Path ORAM randomizes and rewrites a full tree path so physical storage locations do not reveal the logical address. Related ORAM research includes secure-processor prototypes, SGX memory/file systems, and oblivious databases, but those systems do not all use Path ORAM.
 
 The demo separates client and server APIs: the server module stores fixed-size encrypted blobs and receives whole-path read/write requests, never logical block IDs, the position map, or stash contents. This is an explanatory module boundary inside one browser page, not process or cryptographic isolation. Blocks use AES-256-GCM through Web Crypto; within the demo's encryption module, a private per-key counter gives every supported block encryption a distinct 96-bit nonce, and random leaf assignments use `crypto.getRandomValues`.
@@ -32,7 +37,7 @@ Tree initialization clears the previous tree, position map, stash and counts. Ac
 
 **[systemslibrarian.github.io/crypto-lab-oram-vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)**
 
-The demo presents seven exhibits: the access-pattern attack and side-channel threat model — with a one-click replay that runs the same Monday/Tuesday/Friday logical accesses through a live ORAM, removing record identity from the path trace while leaving the timing burst visible; an interactive binary tree contrasting the server's encrypted view with the client's view; a step-by-step READ/WRITE trace; a side-by-side adversary/client log; a costs/when-to-use panel; and an executable Path-versus-hierarchy comparison. The tree includes a live block → leaf position map and an eviction-legality explanation. The comparison sends the same eight-operation workload through both constructions, verifies all 16 final blocks against a separate reference map, displays traffic from the actual server logs, and runs a skipped-dummy-probe counterexample. The seventh exhibit shares one encrypted store between three mutually distrustful clients with different rights, and runs four scenarios from live protocol state: the honest baseline, the executable failure of naively sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness, and twelve protocol/property controls. Privacy claims are scoped to logical-address hiding against a semi-honest storage server and link to the residual-leakage caveats; the multi-client exhibit states its own, narrower model on the page.
+The demo presents eight exhibits: the access-pattern attack and side-channel threat model — with a one-click replay that runs the same Monday/Tuesday/Friday logical accesses through a live ORAM, removing record identity from the path trace while leaving the timing burst visible; an interactive binary tree contrasting the server's encrypted view with the client's view; a step-by-step READ/WRITE trace; a side-by-side adversary/client log; a costs/when-to-use panel; an executable Path-versus-hierarchy comparison; a distrustful-client experiment; and the Python Challenge. The tree includes a live block → leaf position map and an eviction-legality explanation. The comparison sends the same eight-operation workload through both constructions, verifies all 16 final blocks against a separate reference map, displays traffic from the actual server logs, and runs a skipped-dummy-probe counterexample. The seventh exhibit shares one encrypted store between three mutually distrustful clients with different rights, and runs four scenarios from live protocol state: the honest baseline, the executable failure of naively sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness, and twelve protocol/property controls. Privacy claims are scoped to logical-address hiding against a semi-honest storage server and link to the residual-leakage caveats; the multi-client exhibit states its own, narrower model on the page.
 
 ## What Can Go Wrong
 
@@ -72,7 +77,7 @@ npm run dev
 - [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection for contact discovery.
 - [crypto-lab-silent-tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) — Shamir-based MPC secure sum.
 
-## Seven Exhibits
+## Eight Exhibits
 
 1. **Why Encryption Alone Isn't Enough** — the access-pattern attack, side-channel threat model, what ORAM prevents, and a one-click replay showing independent random paths while the access-count/timing cluster remains visible
 2. **Tree Visualization** — interactive binary tree showing equal-size encrypted blobs in the server view and real block IDs from the client's retained write-back record in the client view. The eviction explainer shows the actual bucket and the deepest eligible bucket. When a deeper eligible bucket is full, the block can occupy a shallower shared bucket or remain in the stash.
@@ -81,8 +86,15 @@ npm run dev
 5. **Costs and When to Use** — bandwidth overhead table, use-case guide, research-system distinctions, cross-links to related labs
 6. **Path vs. Hierarchy** — one workload executed by both implementations; current-run output verification, fixed all-level probes, fresh HMAC-key rebuilds, measured binary-carry spikes, client/server-state comparison and an executable skipped-probe depth leak. Traffic rows exclude initialization and the final check, which rereads all 16 blocks in each vault.
 7. **Distrustful Clients** — three clients with different rights over one encrypted store; the honest baseline with every release and every refusal derived from live protocol state, the executable failure of sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness with a measured rate, and twelve negative controls including stale state, wrong client, wrong entry, replay, rollback, tampering and a concurrent write
+8. **Challenge** — write `def adversary(oracle) -> int:` in Python, choose two distinct equal-length logical read schedules, and compare exact direct-address leakage with the measured fair-bit baseline of the isolated Path ORAM experiment
 
 The Path-based exhibits share one server tree. When an exhibit replaces that tree, the Tree, Walkthrough and live sample panels retire any views of the old tree and ask you to initialize again. Switching tabs alone preserves the current tree.
+
+The Challenge uses a separate module Worker and cannot replace that shared
+lesson tree. Download `oram-vault-python-kit.zip` from the panel for
+`oracle.py`, `run_game.py`, starters, solutions, shared fixtures and native
+tests. From a source checkout, the same kit lives in `python/` and runs with
+`python3 python/run_game.py ...` or `python3 -m unittest discover -s python/tests`.
 
 ## Protocol Implementation
 
@@ -213,6 +225,21 @@ Primary multi-client sources, with the sections read:
 - [Backes, Herzberg, Kate and Pryvalov, *Anonymous RAM*, ESORICS 2016, IACR ePrint 2016/678, §3.1–3.2](https://eprint.iacr.org/2016/678)
 - [Chow and Lai, *Multi-Client Oblivious RAM*, Encyclopedia of Cryptography, Security and Privacy, Springer 2025, pp. 1592–1594](https://doi.org/10.1007/978-3-030-71522-9_1550) — full entry, including its coalition-based obliviousness definition and warning that mutually distrustful clients must jointly maintain the database structure. The bounded lesson demonstrates why its cheaper selected adaptation does not meet that full definition.
 
+## Primary Sources
+
+The visible Further reading section, Challenge cards and this list are generated
+from the same pinned reading data.
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Path ORAM tree and walkthrough, Challenge, Security caveats.** Emil Stefanov, Marten Van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. [doi:10.1145/3177872](https://doi.org/10.1145/3177872) — Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: The remapping invariant explains why equal-length logical schedules produce server paths whose distribution does not reveal the hidden schedule. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration. (Catalog CL266; Crossref checked 2026-12-12.)
+- **Access-pattern problem, Path versus hierarchy, Challenge.** Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553) — Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Use the paper’s access-pattern definition to distinguish the direct-address positive control from the ORAM experiment. (Catalog CL18631; Crossref checked 2026-12-12.)
+- **Access-pattern problem.** Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542. [doi:10.1007/978-3-319-96881-0_18](https://doi.org/10.1007/978-3-319-96881-0_18) — Access-pattern problem: Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound. (Catalog CL4503; Crossref checked 2026-12-12.)
+- **Distrustful clients, Security caveats.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664. [doi:10.1007/978-3-319-61204-1_32](https://doi.org/10.1007/978-3-319-61204-1_32) — Distrustful clients: Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting. Security caveats: The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness. (Catalog CL4519; Crossref checked 2026-12-12.)
+- **Distrustful clients.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47. [doi:10.3233/jcs-171030](https://doi.org/10.3233/jcs-171030) — Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize. (Catalog CL4533; Crossref checked 2026-12-12.)
+
+<!-- END GENERATED FURTHER READING -->
+
 ## Testing
 
 The protocol modules ship with a Vitest suite (`npm test`) that asserts both the
@@ -296,9 +323,9 @@ code runs:
 
 ```bash
 npm run typecheck   # tsc --noEmit over src + tests
-npm test            # vitest run (120 tests)
-npm run test:mutation # clean baseline, then all 22 mutations caught (12 hierarchy, 10 multi-client)
-npm run test:a11y   # Playwright: 29 claim, border and axe tests at desktop and 380px
+npm test            # vitest run (129 tests)
+npm run test:mutation # clean baseline, then all 27 mutations caught (5 Challenge, 12 hierarchy, 10 multi-client)
+npm run test:a11y   # Playwright: 50 claim, Challenge, reading, border and axe tests
 npm run test:workflow
 npm run test:coverage
 ```

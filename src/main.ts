@@ -1,3 +1,4 @@
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   initializeORAM,
   read,
@@ -37,6 +38,8 @@ import {
   runTamperControls,
   runTraceShape,
 } from './multiclient/scenario.js';
+import { readingSectionMarkup } from './reading.js';
+import { mountOramChallenge } from './student-challenge.js';
 
 // ─── ORAM parameters ────────────────────────────────────────────────────────
 const N = 16;
@@ -135,6 +138,7 @@ function buildShell(): void {
     <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex4" id="tab4" data-tab="4">5 · Costs &amp; When to Use</button>
     <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex5" id="tab5" data-tab="5">6 · Path vs. Hierarchy</button>
     <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex6" id="tab6" data-tab="6">7 · Distrustful Clients</button>
+    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="challenge" id="tab7" data-tab="7">Challenge</button>
   </div>
 </nav>
 <main id="main-content">
@@ -149,6 +153,9 @@ function buildShell(): void {
       <p class="cl-hero-why-text">Encryption hides file contents, but the sequence of locations you read still leaks behavior — routines, relationships, panic. In its stated semi-honest model, Path ORAM hides which logical block each storage access targets; access count and timing remain visible.</p>
     </aside>
   </header>
+  <aside class="challenge-callout" aria-label="Challenge entry">
+    <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+  </aside>
   ${exhibit0()}
   ${exhibit1()}
   ${exhibit2()}
@@ -156,7 +163,9 @@ function buildShell(): void {
   ${exhibit4()}
   ${exhibit5()}
   ${exhibit6()}
+  <section class="exhibit challenge-host" id="challenge" role="tabpanel" aria-labelledby="tab7" tabindex="0" hidden></section>
 </main>
+<section id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
 <footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;opacity:.85;font-family:ui-monospace,Menlo,Consolas,monospace">
   <div><strong>Related demos:</strong> <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/">oblivious-shelf</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-patron-shield/">patron-shield</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-psi-gate/">psi-gate</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">silent-tally</a></div>
   <div style="margin-top:.5rem"><a class="footer-link" href="https://github.com/systemslibrarian/crypto-lab-oram-vault">Source on GitHub</a> &middot; <a class="footer-link" href="https://crypto-lab.systemslibrarian.dev/">More crypto-lab demos</a></div>
@@ -1750,6 +1759,15 @@ function setupTabs(): void {
   });
 
   function activateLinkedPanel(): void {
+    const challengeAlias = location.hash === '#student-adversary' || location.hash === '#attack-challenge';
+    const sharedProgram = location.hash.startsWith('#share=');
+    if (challengeAlias || sharedProgram) {
+      const challengeIndex = tabs.findIndex((tab) => tab.getAttribute('aria-controls') === 'challenge');
+      if (challengeIndex >= 0) activateTab(challengeIndex);
+      if (challengeAlias) history.replaceState(null, '', '#challenge');
+      requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+      return;
+    }
     const target = document.getElementById(location.hash.slice(1));
     const index = panels.findIndex((panel) => target && panel.contains(target));
     if (index >= 0) activateTab(index);
@@ -2198,6 +2216,12 @@ function wireButtons(): void {
 
 // ─── Entry Point ─────────────────────────────────────────────────────────────
 buildShell();
+mountOramChallenge(document.getElementById('challenge') as HTMLElement);
+const reading = document.getElementById('lecture-reading');
+if (reading) {
+  const fragment = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
+  reading.replaceChildren(...Array.from(fragment.body.childNodes));
+}
 setupTabs();
 wireButtons();
 

@@ -11,9 +11,10 @@ beforeAll(async () => {
 });
 
 describe('UI shell bootstraps without runtime errors', () => {
-  it('renders all seven exhibit tabs', () => {
+  it('renders all eight exhibit tabs, with Challenge last', () => {
     const tabs = document.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(7);
+    expect(tabs.length).toBe(8);
+    expect(tabs.item(7).textContent).toBe('Challenge');
   });
 
   it('renders every wired control', () => {

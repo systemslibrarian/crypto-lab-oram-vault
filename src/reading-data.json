@@ -1,0 +1,71 @@
+{
+  "papers": {
+    "path": {
+      "doi": "10.1145/3177872",
+      "cite": "Emil Stefanov, Marten Van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26",
+      "short": "Stefanov et al. (2018)",
+      "library": "CL266",
+      "checkedUtc": "2026-12-12"
+    },
+    "origin": {
+      "doi": "10.1145/233551.233553",
+      "cite": "Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473",
+      "short": "Goldreich and Ostrovsky (1996)",
+      "library": "CL18631",
+      "checkedUtc": "2026-12-12"
+    },
+    "lowerBound": {
+      "doi": "10.1007/978-3-319-96881-0_18",
+      "cite": "Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542",
+      "short": "Larsen and Nielsen (2018)",
+      "library": "CL4503",
+      "checkedUtc": "2026-12-12"
+    },
+    "malicious": {
+      "doi": "10.1007/978-3-319-61204-1_32",
+      "cite": "Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664",
+      "short": "Maffei et al. (2017)",
+      "library": "CL4519",
+      "checkedUtc": "2026-12-12"
+    },
+    "group": {
+      "doi": "10.3233/jcs-171030",
+      "cite": "Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47",
+      "short": "Maffei et al. (2019)",
+      "library": "CL4533",
+      "checkedUtc": "2026-12-12"
+    }
+  },
+  "exhibits": {
+    "problem": [
+      { "paper": "origin", "why": "Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient." },
+      { "paper": "lowerBound", "why": "Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound." }
+    ],
+    "tree": [
+      { "paper": "path", "why": "Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits." }
+    ],
+    "hierarchy": [
+      { "paper": "origin", "why": "The hierarchical construction supplies the historical baseline for probing and rebuilding levels." }
+    ],
+    "clients": [
+      { "paper": "malicious", "why": "Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting." },
+      { "paper": "group", "why": "Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize." }
+    ],
+    "challenge": [
+      { "paper": "path", "why": "The remapping invariant explains why equal-length logical schedules produce server paths whose distribution does not reveal the hidden schedule." },
+      { "paper": "origin", "why": "Use the paper’s access-pattern definition to distinguish the direct-address positive control from the ORAM experiment." }
+    ],
+    "caveats": [
+      { "paper": "path", "why": "Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration." },
+      { "paper": "malicious", "why": "The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness." }
+    ]
+  },
+  "labels": {
+    "problem": "Access-pattern problem",
+    "tree": "Path ORAM tree and walkthrough",
+    "hierarchy": "Path versus hierarchy",
+    "clients": "Distrustful clients",
+    "challenge": "Challenge",
+    "caveats": "Security caveats"
+  }
+}
