@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "measuredUtc": "2026-12-12T12:11:37.152Z",
-  "baselineCommit": "f0263da788ab831fdcff18a83e97633f4550899b",
-  "implementationCommit": "6a82748b55ca3d5dcd45d9b672da68fe2627df3c",
+  "measuredUtc": "2026-12-12T13:09:19.427Z",
+  "baselineCommit": "57075958456db177dd345393fc3bcba121f1006b",
+  "implementationCommit": "466e1b0bb2ec95239e30e1599096e40bd166839c",
   "measurement": "Raw file bytes and gzipSync bytes. Initial includes HTML and index JS/CSS; lazy Python and ORAM worker assets are separate.",
   "baselineInitial": {
     "files": [
@@ -12,18 +12,18 @@
         "gzip": 2532
       },
       {
+        "file": "assets/index-CYHmO9iG.js",
+        "raw": 145431,
+        "gzip": 44619
+      },
+      {
         "file": "assets/index-N0tH83XP.css",
         "raw": 12375,
         "gzip": 3490
-      },
-      {
-        "file": "assets/index-zVplgV3U.js",
-        "raw": 145303,
-        "gzip": 44583
       }
     ],
-    "raw": 163720,
-    "gzip": 50605
+    "raw": 163848,
+    "gzip": 50641
   },
   "currentInitial": {
     "files": [
@@ -38,17 +38,17 @@
         "gzip": 7174
       },
       {
-        "file": "assets/index-D-f5Vc5c.js",
-        "raw": 223513,
-        "gzip": 69895
+        "file": "assets/index-CedI9gGZ.js",
+        "raw": 223641,
+        "gzip": 69934
       }
     ],
-    "raw": 264241,
-    "gzip": 79599
+    "raw": 264369,
+    "gzip": 79638
   },
   "initialIncrease": {
     "raw": 100521,
-    "gzip": 28994
+    "gzip": 28997
   },
   "deferredRuntime": {
     "files": [
@@ -83,13 +83,13 @@
         "gzip": 3363
       },
       {
-        "file": "assets/runtime-CCQ_sUsb.js",
+        "file": "assets/runtime-DTfkxIHM.js",
         "raw": 26336,
-        "gzip": 9381
+        "gzip": 9382
       }
     ],
     "raw": 13446953,
-    "gzip": 6329326
+    "gzip": 6329327
   },
   "pythonKit": {
     "file": "oram-vault-python-kit.zip",
