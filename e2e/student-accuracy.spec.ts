@@ -83,6 +83,37 @@ test('blank text and the literal empty label have distinct write and read result
   expect(scan.violations).toEqual([]);
 });
 
+test('overlong text is refused without truncating the entry or accessing the vault', async ({ page }) => {
+  await initializeTree(page);
+  const field = page.getByRole('textbox', { name: 'Value to write (up to 32 UTF-8 bytes)' });
+  const status = page.locator('#treeStatus');
+  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Server Reads' }).locator('.stat-value');
+  await expect(field).toHaveAccessibleDescription(/Longer values are refused before any block access/);
+  await page.locator('#readBlockBtn').click();
+  await expect(status).toContainText('READ(block 5) = "block-5"', READY);
+
+  for (const overlong of ['A'.repeat(32) + 'B', '📚'.repeat(9)]) {
+    const countBefore = await serverReads.innerText();
+    await field.fill('');
+    await page.keyboard.insertText(overlong);
+    await expect(field).toHaveValue(overlong);
+    await page.locator('#writeBlockBtn').click();
+    await expect(status).toContainText('Block text must be at most 32 UTF-8 bytes.');
+    await expect(serverReads).toHaveText(countBefore);
+    await expect(field).toHaveValue(overlong);
+  }
+
+  await page.locator('#readBlockBtn').click();
+  await expect(status).toContainText('READ(block 5) = "block-5"', READY);
+  for (const exact of ['A'.repeat(32), '📚'.repeat(8)]) {
+    await field.fill(exact);
+    await page.locator('#writeBlockBtn').click();
+    await expect(status).toContainText(`WRITE(block 5 = "${exact}")`, READY);
+    await page.locator('#readBlockBtn').click();
+    await expect(status).toContainText(`READ(block 5) = "${exact}"`, READY);
+  }
+});
+
 test('tree reinitialization withdraws old results and disables access until setup succeeds', async ({ page }) => {
   await initializeTree(page);
   const status = page.locator('#treeStatus');

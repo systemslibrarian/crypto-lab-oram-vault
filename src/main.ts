@@ -267,12 +267,12 @@ function exhibit1(): string {
     <input type="number" id="blockIdInput" min="0" max="${N - 1}" value="5"
            inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" />
     <label for="blockValueInput">Value (≤32 UTF-8 bytes)</label>
-    <input type="text" id="blockValueInput" maxlength="32" value="SECRET"
+    <input type="text" id="blockValueInput" value="SECRET"
            aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp" />
     <button class="btn accent" id="writeBlockBtn" disabled aria-disabled="true">Write</button>
     <button class="btn" id="readBlockBtn" disabled aria-disabled="true">Read</button>
   </div>
-  <p class="section-note" id="blockValueHelp">Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
+  <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
 
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
 
