@@ -1224,7 +1224,14 @@ test('the multi-client lesson keeps its actors, collusion model and non-claims v
   await expect(lesson).toContainText('Secrecy — claimed');
   await expect(lesson).toContainText('Tamper resistance — claimed');
   await expect(lesson).toContainText('Accountable integrity — claimed');
-  await expect(lesson).toContainText('Integrity — NOT claimed');
+  // Write-prevention integrity is a non-claim (5aea88a relabelled it from
+  // "Integrity — NOT claimed"): an unauthorized write lands and is only
+  // rejected by honest readers. Only accountable integrity may be claimed.
+  const integrityScope = lesson.locator('#mcIntegrityScope');
+  await expect(integrityScope).toContainText('Write-prevention integrity — outside this demo');
+  await expect(integrityScope).toContainText('An unauthorized update can land on the server');
+  await expect(integrityScope).toContainText('honest readers reject it');
+  await expect(lesson).not.toContainText(/(?<!Accountable )integrity — claimed/i);
   await expect(lesson).toContainText('Anonymity — NOT claimed');
   await expect(lesson).toContainText('Concurrency or linearizability — refused outright');
   await expect(lesson).toContainText('Freshness / rollback resistance');
