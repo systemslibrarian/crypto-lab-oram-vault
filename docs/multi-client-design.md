@@ -223,15 +223,12 @@ P1 §2.1 separates two properties that are easy to conflate:
 > unauthorized changes a-posteriori and thus can in principle be achieved even
 > if the server is malicious.
 
-**This store performs no access control, and it cannot.** Deciding whether a
-writer may change entry `j` requires knowing `j`, and `j` sits inside an
-envelope the store cannot open. GORAM §3 buys a server-side check with
-zero-knowledge proofs — the client proves it can decrypt `c_Auth^j` without
-revealing which entry it is — and A-GORAM §4 deliberately abandons that: *"instead
-of letting the server check the correctness of client operations, we develop a
-technique that allows clients to detect a posteriori non-authorized changes on
-the database and blame the misbehaving party"*, with the consequence that *"the
-zero-knowledge proofs are no longer necessary."*
+**This teaching server has no write-authorization check.** The entry index
+lives inside an encrypted envelope. A protocol can still verify write
+authorization before accepting the update using a zero-knowledge proof that
+keeps the index private (GORAM §3). A-GORAM §4 uses detection and attribution
+after storage. The classroom adaptation likewise puts this verification in
+the reader, with the limits listed below.
 
 So the selected construction provides **tamper resistance and accountable
 integrity, not integrity.** The observable consequence is tested rather than

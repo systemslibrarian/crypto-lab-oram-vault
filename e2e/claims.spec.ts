@@ -1248,3 +1248,20 @@ test('the multi-client lesson keeps its actors, collusion model and non-claims v
   await expect(lesson.locator('a[href="https://eprint.iacr.org/2016/678"]')).toHaveCount(1);
   await expect(lesson.locator('a[href="https://arxiv.org/abs/1811.04366"]')).toHaveCount(1);
 });
+
+test('multi-client lesson separates private write prevention from later detection', async ({ page }) => {
+  await page.goto('.');
+  await page.locator('#tab6').click();
+  const panel = page.locator('#ex6');
+  const integrity = panel.locator('#mcIntegrityScope');
+  await expect(integrity).toContainText('before accepting the write');
+  await expect(integrity).toContainText('without revealing the entry index');
+  await expect(integrity).toContainText('after storage');
+  await expect(integrity.getByRole('link', { name: 'Maffei et al. §§2.1 and 3' })).toBeVisible();
+  await expect(panel.getByText('It has no server-side write-authorization check.')).toBeVisible();
+  await expect(panel.locator('#mcBaselineStatus')).toHaveText('Not yet run.');
+  await expect(panel.locator('#mcControlsStatus')).toHaveText('Not yet run.');
+  const scan = await new AxeBuilder({ page }).include('#mcIntegrityScope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

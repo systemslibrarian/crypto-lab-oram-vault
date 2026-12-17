@@ -593,8 +593,8 @@ function exhibit6(): string {
         only its own wrap key, its own signing key, the shared store key, and the write capabilities
         the owner issued to it.</li>
         <li><strong>Server</strong> &mdash; untrusted for confidentiality. Holds the encrypted tree,
-        the shared leaf map, the shared stash and the signed upload log. Performs no access
-        control, because it cannot.</li>
+        the shared leaf map, the shared stash and the signed upload log.
+        <span>It has no server-side write-authorization check.</span></li>
         <li><strong>No coordinator and no key service.</strong> Adding a trusted proxy would be a
         different construction; it is named in the sources below and deliberately not built.</li>
       </ul>
@@ -724,11 +724,12 @@ function exhibit6(): string {
       capability signature and the writer&rsquo;s own signature on every entry it parses.</li>
       <li><strong>Accountable integrity &mdash; claimed.</strong> The signed upload log names the
       client whose upload broke an entry.</li>
-      <li><strong>Integrity &mdash; NOT claimed.</strong> Preventing an unauthorised write requires
-      the server to perform access control, and this server cannot: deciding the question means
-      reading an entry index out of an envelope it cannot open. The full construction buys that
-      check with zero-knowledge proofs; the accountable variant deliberately gives it up. So an
-      unauthorised write <em>lands</em> and is then rejected by every honest reader.</li>
+      <li id="mcIntegrityScope"><strong>Write-prevention integrity &mdash; outside this demo.</strong>
+      With a server that follows the protocol, a zero-knowledge proof lets the server verify
+      authorization before accepting the write without revealing the entry index. See
+      <a href="https://www.dominique-schroeder.de/publications/2017_Maliciously_Secure_Multi-Client_ORAM.pdf#page=5">Maffei et al. §§2.1 and 3</a>.
+      This demo uses detection after storage. An unauthorized update can land on the server,
+      and honest readers reject it during verification.</li>
       <li><strong>Access-pattern privacy &mdash; claimed against the non-colluding server only.</strong>
       The collusion model changes the cost of security as the database grows. In the model of
       Theorem 1, <a href="https://www.dominique-schroeder.de/publications/2017_Maliciously_Secure_Multi-Client_ORAM.pdf#page=5">Maffei et al. §2.2–2.3</a>, security against malicious clients requires the server to touch
