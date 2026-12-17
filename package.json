@@ -30,12 +30,12 @@
   "homepage": "https://github.com/systemslibrarian/crypto-lab-oram-vault#readme",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@vitest/coverage-v8": "^5.1.2",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.3",
     "vitest": "^5.0.3"
   }
 }
