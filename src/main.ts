@@ -265,13 +265,14 @@ function exhibit1(): string {
   <div class="input-row" role="group" aria-label="Read or write a specific block">
     <label for="blockIdInput">Block</label>
     <input type="number" id="blockIdInput" min="0" max="${N - 1}" value="5"
-           inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" />
+           inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" aria-describedby="blockIdHelp" aria-errormessage="treeStatus" />
     <label for="blockValueInput">Value (≤32 UTF-8 bytes)</label>
     <input type="text" id="blockValueInput" value="SECRET"
            aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp" />
     <button class="btn accent" id="writeBlockBtn" disabled aria-disabled="true">Write</button>
     <button class="btn" id="readBlockBtn" disabled aria-disabled="true">Read</button>
   </div>
+  <p class="section-note" id="blockIdHelp">Enter the block ID using digits 0–9.</p>
   <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
 
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
@@ -1180,23 +1181,22 @@ async function stepRandomAccess(): Promise<void> {
 
 /** Validate the block-id input against [0, N). Returns null if invalid. */
 function readBlockIdInput(): number | null {
-  const raw = ($('blockIdInput') as HTMLInputElement).value.trim();
-  // Number('') is 0, so an empty field used to silently mean "block 0" and the
-  // page would report an access the user never asked for.
-  if (raw === '') return null;
+  const input = $('blockIdInput') as HTMLInputElement;
+  const raw = input.value.trim();
   const id = Number(raw);
-  if (!Number.isInteger(id) || id < 0 || id >= N) return null;
-  return id;
+  // Validate the text before using the numeric value. An empty field or
+  // a rounded fractional value can otherwise address an unintended block.
+  if (/^\d+$/.test(raw) && id < N) return id;
+  input.setAttribute('aria-invalid', 'true');
+  $('treeStatus').textContent = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
+  return null;
 }
 
 async function writeCustomBlock(): Promise<void> {
   if (!client || treeAccessInFlight) return;
   stopAutoRun();
   const blockId = readBlockIdInput();
-  if (blockId === null) {
-    $('treeStatus').textContent = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
-    return;
-  }
+  if (blockId === null) return;
   const value = ($('blockValueInput') as HTMLInputElement).value;
   const activeClient = client;
   const oldLeaf = activeClient.positionMap.get(blockId) ?? 0;
@@ -1218,10 +1218,7 @@ async function readCustomBlock(): Promise<void> {
   if (!client || treeAccessInFlight) return;
   stopAutoRun();
   const blockId = readBlockIdInput();
-  if (blockId === null) {
-    $('treeStatus').textContent = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
-    return;
-  }
+  if (blockId === null) return;
   const activeClient = client;
   const oldLeaf = activeClient.positionMap.get(blockId) ?? 0;
   treeAccessInFlight = true;
@@ -2174,6 +2171,7 @@ function wireButtons(): void {
     btn('serverViewBtn').setAttribute('aria-pressed', String(serverViewMode));
     renderBothTrees(lastAccessedLeaf, lastRemap?.block ?? null);
   });
+  $('blockIdInput').addEventListener('input', () => $('blockIdInput').removeAttribute('aria-invalid'));
   $('writeBlockBtn').addEventListener('click', () => void writeCustomBlock());
   $('readBlockBtn').addEventListener('click', () => void readCustomBlock());
 

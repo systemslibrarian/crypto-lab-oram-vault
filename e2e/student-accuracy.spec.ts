@@ -43,6 +43,32 @@ test('a fresh leaf draw may repeat the previous path without identifying a recor
   expect(scan.violations).toEqual([]);
 });
 
+test('tree controls refuse block IDs that would round to another value', async ({ page }) => {
+  await initializeTree(page);
+  const id = page.getByRole('spinbutton', { name: 'Block ID (0 to 15)' });
+  const status = page.locator('#treeStatus');
+  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Server Reads' }).locator('.stat-value');
+  const before = await serverReads.innerText();
+
+  for (const [value, button] of [['1e-999', '#readBlockBtn'], ['1.00000000000000001', '#writeBlockBtn']] as const) {
+    await id.fill(value);
+    await expect(id).toHaveValue(value);
+    await page.locator(button).press('Enter');
+    await expect(status).toContainText('Invalid block ID', READY);
+    await expect(id).toHaveAttribute('aria-invalid', 'true');
+    await expect(serverReads).toHaveText(before);
+  }
+
+  const scan = await new AxeBuilder({ page }).include('.input-row').include('#treeStatus')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await id.fill('0');
+  await expect(id).not.toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#readBlockBtn').press('Enter');
+  await expect(status).toContainText('READ(block 0) = "block-0"', READY);
+});
+
 test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailing NUL', async ({ page }) => {
   await initializeTree(page);
   await page.locator('#blockIdInput').fill('0');
