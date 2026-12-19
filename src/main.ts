@@ -1661,7 +1661,8 @@ function renderORAMComparison(result: ORAMComparisonResult): void {
 async function runComparisonExhibit(): Promise<void> {
   if (comparisonInFlight) return;
   comparisonInFlight = true;
-  setDisabled('hierRunBtn', true);
+  const runButton = btn('hierRunBtn');
+  runButton.setAttribute('aria-disabled', 'true');
   $('hierStatus').textContent = 'Running both real constructions and clearing any earlier result…';
   $('hierComparisonBody').innerHTML = '<tr><td colspan="8">Current run in progress.</td></tr>';
   $('hierSummary').innerHTML = '<div class="card"><div class="panel-label">Verification in progress</div><p>No earlier verdict is retained while a fresh run is active.</p></div>';
@@ -1676,7 +1677,7 @@ async function runComparisonExhibit(): Promise<void> {
     $('hierStatus').textContent = `Error: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
     comparisonInFlight = false;
-    setDisabled('hierRunBtn', false);
+    runButton.setAttribute('aria-disabled', 'false');
   }
 }
 

@@ -519,8 +519,24 @@ test('the hierarchy link opens the comparison and warns before replacing the sha
   await expect(page.locator('#treeStatus')).toContainText('WRITE(block 5 = "CLASSROOM")', READY);
 
   await page.locator('#tab5').click();
+  await page.evaluate(() => {
+    const generateKey = crypto.subtle.generateKey;
+    crypto.subtle.generateKey = async () => {
+      crypto.subtle.generateKey = generateKey;
+      await new Promise<void>(resolve => window.addEventListener('start-comparison', () => resolve(), { once: true }));
+      return generateKey.call(crypto.subtle, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    };
+  });
   await run.press('Enter');
+  await expect(page.locator('#hierStatus')).toContainText('Running both real constructions');
+  await expect(run).toBeFocused();
+  await expect(run).toHaveAttribute('aria-disabled', 'true');
+  await run.press('Enter');
+  await expect(page.locator('#hierComparisonBody')).toContainText('Current run in progress.');
+  await page.evaluate(() => window.dispatchEvent(new Event('start-comparison')));
   await expect(page.locator('#hierStatus')).toContainText('8 workload operations measured and 16/16 blocks', READY);
+  await expect(run).toBeFocused();
+  await expect(run).toBeEnabled();
   await expect(page.locator('#hierComparisonBody tr')).toHaveCount(8);
   await expect(page.locator('#hierComparisonBody tr').first()).toContainText('20 read + 20 write = 40');
   await expect(page.locator('#hierComparisonBody tr').first().locator('td').nth(5)).toHaveText('62');
