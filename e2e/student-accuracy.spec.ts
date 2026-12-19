@@ -123,8 +123,11 @@ test('overlong text is refused without truncating the entry or accessing the vau
     await field.fill('');
     await page.keyboard.insertText(overlong);
     await expect(field).toHaveValue(overlong);
-    await page.locator('#writeBlockBtn').click();
+    await page.locator('#writeBlockBtn').press('Enter');
     await expect(status).toContainText('Block text must be at most 32 UTF-8 bytes.');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(/Block text must be at most 32 UTF-8 bytes/);
     await expect(serverReads).toHaveText(countBefore);
     await expect(field).toHaveValue(overlong);
   }
@@ -133,11 +136,16 @@ test('overlong text is refused without truncating the entry or accessing the vau
   await expect(status).toContainText('READ(block 5) = "block-5"', READY);
   for (const exact of ['A'.repeat(32), '📚'.repeat(8)]) {
     await field.fill(exact);
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toHaveAccessibleDescription(/Block text must be at most 32 UTF-8 bytes/);
     await page.locator('#writeBlockBtn').click();
     await expect(status).toContainText(`WRITE(block 5 = "${exact}")`, READY);
     await page.locator('#readBlockBtn').click();
     await expect(status).toContainText(`READ(block 5) = "${exact}"`, READY);
   }
+  const scan = await new AxeBuilder({ page }).include('#ex1 .input-row')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('tree reinitialization withdraws old results and disables access until setup succeeds', async ({ page }) => {

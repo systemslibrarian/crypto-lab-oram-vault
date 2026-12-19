@@ -274,6 +274,7 @@ function exhibit1(): string {
   </div>
   <p class="section-note" id="blockIdHelp">Enter the block ID using digits 0–9.</p>
   <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
+  <span id="blockValueError" hidden></span>
 
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
 
@@ -1198,12 +1199,28 @@ async function writeCustomBlock(): Promise<void> {
   stopAutoRun();
   const blockId = readBlockIdInput();
   if (blockId === null) return;
-  const value = ($('blockValueInput') as HTMLInputElement).value;
+  const input = $('blockValueInput') as HTMLInputElement;
+  const value = input.value;
+  let bytes: Uint8Array;
+  try {
+    bytes = textToBytes(value);
+  } catch (error) {
+    if (!(error instanceof RangeError)) {
+      handleTreeAccessError(error);
+      return;
+    }
+    $('blockValueError').textContent = error.message;
+    $('treeStatus').textContent = error.message;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', 'blockValueHelp blockValueError');
+    input.focus();
+    return;
+  }
   const activeClient = client;
   const oldLeaf = activeClient.positionMap.get(blockId) ?? 0;
   treeAccessInFlight = true;
   try {
-    await write(activeClient, blockId, textToBytes(value));
+    await write(activeClient, blockId, bytes);
     if (client !== activeClient) throw new StaleVaultError();
     const newLeaf = activeClient.positionMap.get(blockId) ?? 0;
     $('treeStatus').textContent = `WRITE(block ${blockId} = ${JSON.stringify(value)}): server read+wrote path P(${oldLeaf}); block re-randomised to leaf ${newLeaf} (its next access reads that path). Stash: ${getStashSize(activeClient)}.`;
@@ -2176,6 +2193,17 @@ function wireButtons(): void {
     renderBothTrees(lastAccessedLeaf, lastRemap?.block ?? null);
   });
   $('blockIdInput').addEventListener('input', () => $('blockIdInput').removeAttribute('aria-invalid'));
+  $('blockValueInput').addEventListener('input', () => {
+    const input = $('blockValueInput');
+    if (!input.hasAttribute('aria-invalid')) return;
+    const error = $('blockValueError');
+    if ($('treeStatus').textContent === error.textContent) {
+      $('treeStatus').textContent = 'Value changed. Press Write to store it.';
+    }
+    input.removeAttribute('aria-invalid');
+    input.setAttribute('aria-describedby', 'blockValueHelp');
+    error.textContent = '';
+  });
   $('writeBlockBtn').addEventListener('click', () => void writeCustomBlock());
   $('readBlockBtn').addEventListener('click', () => void readCustomBlock());
 
