@@ -409,7 +409,11 @@ test('walkthrough publishes a server trace only after an access completes', asyn
     };
   });
   const init = page.locator('#walkInitBtn');
-  await init.click();
+  await init.press('Enter');
+  await expect(status).toHaveText('Initializing…');
+  await expect(init).toBeFocused();
+  await expect(init).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
   await expect(status).toHaveText('Initializing…');
   await expect(log).toHaveText('(no accesses yet)');
   await expect(page.locator('#stepDetail1')).not.toContainText('actual new mapping');
@@ -418,7 +422,9 @@ test('walkthrough publishes a server trace only after an access completes', asyn
   await expect(status).toContainText('Classroom walkthrough setup failed');
   await expect(read).toBeDisabled();
   await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
-  await init.click();
+  await expect(init).toBeFocused();
+  await expect(init).toBeEnabled();
+  await init.press('Enter');
   await expect(status).toContainText('Ready.', READY);
   await expect(page.locator('#stepDetail6')).toHaveText('No access completed yet.');
 

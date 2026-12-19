@@ -1247,7 +1247,9 @@ async function initWalk(): Promise<void> {
   if (walkBusy) return;
   walkBusy = true;
   clearWalkView();
-  for (const id of ['walkInitBtn', ...WALK_RESULT_BTNS]) setDisabled(id, true);
+  for (const id of WALK_RESULT_BTNS) setDisabled(id, true);
+  const initButton = btn('walkInitBtn');
+  initButton.setAttribute('aria-disabled', 'true');
   $('walkStatus').textContent = 'Initializing…';
   try {
     const nextClient = await initializeORAM(N, Z);
@@ -1264,7 +1266,7 @@ async function initWalk(): Promise<void> {
     else $('walkStatus').textContent = `Error: ${e}`;
   } finally {
     walkBusy = false;
-    setDisabled('walkInitBtn', false);
+    initButton.setAttribute('aria-disabled', 'false');
   }
 }
 
