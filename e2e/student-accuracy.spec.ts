@@ -160,6 +160,10 @@ test('tree reinitialization withdraws old results and disables access until setu
   });
   await init.press('Enter');
   await expect(status).toContainText('Initializing ORAM');
+  await expect(init).toBeFocused();
+  await expect(init).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  await expect(status).toContainText('Initializing ORAM');
   await expect(page.locator('#readBlockBtn')).toBeDisabled({ timeout: 2000 });
   for (const control of await access.all()) await expect(control).toBeDisabled();
   for (const panel of await evidence.all()) await expect(panel).toBeEmpty();
@@ -170,14 +174,18 @@ test('tree reinitialization withdraws old results and disables access until setu
   await expect(status).toContainText('Classroom setup failed');
   for (const control of await access.all()) await expect(control).toBeDisabled();
   await expect(init).toBeEnabled();
+  await expect(init).toBeFocused();
 
   await init.press('Enter');
   await expect(status).toContainText('Initialized:', READY);
+  await expect(init).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#stepBtn')).toBeFocused();
   for (const control of await access.all()) await expect(control).toBeEnabled();
   await page.locator('#readBlockBtn').press('Enter');
   await expect(status).toContainText('READ(block 5) = "block-5"', READY);
   await expect(page.locator('.pm-new')).toHaveCSS('opacity', '1', { timeout: 300 });
-  const scan = await new AxeBuilder({ page }).include('#treeStatus').include('#positionMap')
+  const scan = await new AxeBuilder({ page }).include('#initBtn').include('#treeStatus').include('#positionMap')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });

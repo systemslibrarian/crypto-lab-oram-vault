@@ -1018,7 +1018,8 @@ async function initTree(): Promise<void> {
   stopAutoRun();
   clearTreeView();
   for (const id of TREE_RESULT_BTNS) setDisabled(id, true);
-  setDisabled('initBtn', true);
+  const initButton = btn('initBtn');
+  initButton.setAttribute('aria-disabled', 'true');
   $('treeStatus').textContent = 'Initializing ORAM — please wait…';
   try {
     const nextClient = await initializeORAM(N, Z);
@@ -1041,7 +1042,7 @@ async function initTree(): Promise<void> {
     handleTreeAccessError(e);
   } finally {
     initializing = false;
-    setDisabled('initBtn', false);
+    initButton.setAttribute('aria-disabled', 'false');
   }
 }
 
