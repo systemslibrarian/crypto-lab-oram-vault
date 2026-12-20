@@ -1,63 +1,171 @@
-name: Publish reviewed ORAM Vault access status
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
+# Repository code runs without deployment or pull-request write authority.
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: pages-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Superseded PR runs are disposable; an in-flight main deployment is not.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# One publication for the reviewed stash clarification. Later pushes,
+# pull requests, and manual dispatches use the standard gates.
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify reviewed parent and changed files
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "4a5c51eaec0cf8471d07f044d15e1ce4462957cd"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/oram-student-reviewed-paths
-          printf '%s\n' .github/workflows/deploy.yml e2e/student-accuracy.spec.ts src/main.ts | diff - /tmp/oram-student-reviewed-paths
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm exec -- tsc --noEmit
-      - run: npm exec -- vitest run tests/oram.test.ts --testNamePattern 'reads back exactly|keeps blocks independent|honors the most recent|initializes every block|survives a long randomized|throws on access'
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      # Dev advisories stay VISIBLE but never block: GHSA-fc5q-39xc-vjpf
+      # (picomatch <=4.0.7, high) has no fixed release at all -- 4.0.7 IS the
+      # latest -- and reaches this tree only through vite/vitest/eslint, which
+      # ship nothing to the browser. `npm ls picomatch --omit=dev` is empty here
+      # and `npm audit --omit=dev` reports zero. The blocking step above asks
+      # about production dependencies; this one keeps the full picture in the log.
+      - name: Full dependency audit, development included (non-blocking)
+        continue-on-error: true
+        run: npm audit
+      - run: npm run typecheck
+      - name: Run the standard checks
+        run: npm test
+      - name: Run the standard checks
+        run: npm run test:mutation
+      - run: npm run test:workflow
       - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - run: |
-          npm exec -- playwright test e2e/student-accuracy.spec.ts --grep 'pending ordinary tree access|blank text and the literal empty|overlong text is refused' --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          printf '%s\n' 'bb4283315ff2e174ca49a8219d288ae866c03704a377a0b7ff386c9457da1713  dist/assets/index-C4CQYNdk.css' 'e65d1d85d5f7e885fea6d6ca64a7113d090bca65249f572a2b346df3ae766176  dist/assets/index-CzXvzkfZ.js' 'cff126f1e4caf2931108f28d61007a4f1a3dd301ccb151c6a69e973338704c11  dist/assets/index-CzXvzkfZ.js.map' 'f95892426aea31d44f58d06821bf57dd224f43e710d8bf9242bf8ece2e8e25c3  dist/assets/oram-worker-CQOD4jJg.js' 'f7042fc6f4f13d3323c95cf06eebd6a92f05840cf0bf3c7d26d202a26899e223  dist/assets/oram-worker-CQOD4jJg.js.map' 'd194a62b332a820f8e441e10316ae07da2e536fdd53fcd65efcd3a2b59f468c4  dist/assets/runtime-CZGBQSXR.js' '5745054cf0d537063bec79929340b147ee17bb5e1fb825ada23d5a5703056cac  dist/assets/runtime-CZGBQSXR.js.map' 'c23e859c5f6f0e3de928b850c30dee05cb0dd29c1a7937ff6fa3d1009dcef7c0  dist/index.html' 'e852f518c7a3d739bc84c4c6f16984452b4fc8238cb1e7185efb91b2f475828a  dist/oram-vault-python-kit.zip' '8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json' '22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs' 'e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm' 'f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs' '2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip' > /tmp/oram-student-reviewed.sha256
-          sha256sum --check /tmp/oram-student-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 14
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+
+  browser:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browser and standard dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Browser claims and WCAG A/AA gates
+        run: npm run test:a11y
+      - name: Package the tested site for Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  # Only patch/minor Dependabot changes may merge automatically, and only after
+  # every unprivileged quality/browser gate succeeds. This job never checks out
+  # or executes dependency-controlled repository code with write authority.
+  dependabot-auto-merge:
+    needs: [quality, browser]
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3
+      - name: Leave major updates for human review
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo 'Major update left open for human review.'
+      - name: Reject an unrecognized Dependabot update type
+        if: >-
+          steps.meta.outputs.update-type != 'version-update:semver-major' &&
+          steps.meta.outputs.update-type != 'version-update:semver-minor' &&
+          steps.meta.outputs.update-type != 'version-update:semver-patch'
+        run: exit 1
+      - name: Merge a gated patch or minor update
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-minor' ||
+          steps.meta.outputs.update-type == 'version-update:semver-patch'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; retrying after the base branch settles"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::error::gate passed, but the Dependabot PR did not merge after 3 attempts"
+            exit 1
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main || {
+            echo "::error::merge landed, but the required deploy workflow did not dispatch"
+            exit 1
+          }
