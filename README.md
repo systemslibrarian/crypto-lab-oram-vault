@@ -19,7 +19,7 @@ The hierarchical extension executes the generic scan/probe/delete/reinsert/rebui
 
 Enter a block ID using decimal digits. A fractional or out-of-range entry is refused before any vault access. The Path ORAM text editor accepts one line of up to 32 UTF-8 bytes. It refuses an overlong entry before touching a block, including a paste that exceeds the limit. The editor shows blank text as `""` and the literal text `(empty)` as `"(empty)"` so the two inputs remain distinguishable.
 
-Tree initialization clears the previous tree, position map, stash and counts. Access controls become available after all classroom blocks have been written. If setup fails, initialize again to start a fresh vault.
+Tree initialization clears the previous tree, position map, stash and counts. Access controls become available after all classroom blocks have been written. The tree traffic totals count buckets, including 16 provisioning paths and 16 sample-block writes during setup. Each path reads and writes five buckets. If setup fails, initialize again to start a fresh vault.
 
 ## When to Use It
 

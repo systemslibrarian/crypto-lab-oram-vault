@@ -43,11 +43,32 @@ test('a fresh leaf draw may repeat the previous path without identifying a recor
   expect(scan.violations).toEqual([]);
 });
 
+test('tree traffic totals count buckets and include the setup passes', async ({ page }) => {
+  await initializeTree(page);
+  const stats = page.locator('#treeStats .stat');
+  const reads = stats.filter({ hasText: 'Buckets read' }).locator('.stat-value');
+  const writes = stats.filter({ hasText: 'Buckets written' }).locator('.stat-value');
+  const setupBuckets = (16 + 16) * 5;
+  await expect(page.locator('#treeTrafficScope')).toContainText('including setup');
+  await expect(reads).toHaveText(String(setupBuckets));
+  await expect(writes).toHaveText(String(setupBuckets));
+
+  await page.locator('#blockIdInput').fill('0');
+  await page.locator('#readBlockBtn').press('Enter');
+  await expect(page.locator('#treeStatus')).toContainText('READ(block 0) = "block-0"', READY);
+  await expect(reads).toHaveText(String(setupBuckets + 5));
+  await expect(writes).toHaveText(String(setupBuckets + 5));
+
+  const scan = await new AxeBuilder({ page }).include('#treeTrafficScope').include('#treeStats')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('tree controls refuse block IDs that would round to another value', async ({ page }) => {
   await initializeTree(page);
   const id = page.getByRole('spinbutton', { name: 'Block ID (0 to 15)' });
   const status = page.locator('#treeStatus');
-  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Server Reads' }).locator('.stat-value');
+  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Buckets read' }).locator('.stat-value');
   const before = await serverReads.innerText();
 
   for (const [value, button] of [['1e-999', '#readBlockBtn'], ['1.00000000000000001', '#writeBlockBtn']] as const) {
@@ -81,7 +102,7 @@ test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailin
 
   const serverReads = page
     .locator('#treeStats .stat')
-    .filter({ hasText: 'Server Reads' })
+    .filter({ hasText: 'Buckets read' })
     .locator('.stat-value');
   const readsBefore = await serverReads.innerText();
   await page.locator('#blockValueInput').evaluate((input) => {
@@ -113,7 +134,7 @@ test('overlong text is refused without truncating the entry or accessing the vau
   await initializeTree(page);
   const field = page.getByRole('textbox', { name: 'Value to write (up to 32 UTF-8 bytes)' });
   const status = page.locator('#treeStatus');
-  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Server Reads' }).locator('.stat-value');
+  const serverReads = page.locator('#treeStats .stat').filter({ hasText: 'Buckets read' }).locator('.stat-value');
   await expect(field).toHaveAccessibleDescription(/Longer values are refused before any block access/);
   await page.locator('#readBlockBtn').click();
   await expect(status).toContainText('READ(block 5) = "block-5"', READY);

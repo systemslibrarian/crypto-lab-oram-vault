@@ -279,6 +279,7 @@ function exhibit1(): string {
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
 
   <div class="stats-row" id="treeStats" aria-live="polite"></div>
+  <p class="section-note" id="treeTrafficScope">These totals count buckets in each direction, including setup. Initialization provisions ${1 << L} paths, then writes ${N} sample blocks. Each path reads and writes ${L + 1} buckets.</p>
   <p class="section-note" id="stashPeakScope"><strong>Stash metric:</strong> the displayed peak is temporary occupancy immediately after a path is loaded and before write-back. This in-memory lesson enforces no finite stash capacity; the paper's persistent post-write-back stash and overflow threshold are different quantities.</p>
 
   <div class="two-col">
@@ -934,8 +935,8 @@ function updateTreeStats(containerId: string): void {
   if (!el) return;
   const peak = getStashHighWater(client);
   el.innerHTML = `
-    <div class="stat"><span class="stat-label">Server Reads</span><span class="stat-value server-color">${stats.totalReads}</span></div>
-    <div class="stat"><span class="stat-label">Server Writes</span><span class="stat-value server-color">${stats.totalWrites}</span></div>
+    <div class="stat"><span class="stat-label">Buckets read</span><span class="stat-value server-color">${stats.totalReads}</span></div>
+    <div class="stat"><span class="stat-label">Buckets written</span><span class="stat-value server-color">${stats.totalWrites}</span></div>
     <div class="stat"><span class="stat-label">Stash Size</span><span class="stat-value stash-color">${getStashSize(client)}</span></div>
     <div class="stat"><span class="stat-label">Transient Pre-eviction Peak</span><span class="stat-value stash-color" title="Highest temporary stash occupancy after path loading and before write-back; setup staging is excluded.">${peak}</span></div>
     <div class="stat"><span class="stat-label">Tree Height L</span><span class="stat-value">${L}</span></div>

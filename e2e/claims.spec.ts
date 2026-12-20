@@ -357,8 +357,8 @@ test('an out-of-range block ID is refused by name and runs no access', async ({ 
   await page.locator('#stepBtn').click();
   await expect(page.locator('#treeStatus')).toContainText('re-randomised', READY);
 
-  const readsBefore = await statNumber(page, 'Server Reads');
-  const writesBefore = await statNumber(page, 'Server Writes');
+  const readsBefore = await statNumber(page, 'Buckets read');
+  const writesBefore = await statNumber(page, 'Buckets written');
   const mapBefore = await positionMap(page);
 
   // '' is included deliberately: Number('') is 0, so an empty field must be
@@ -378,8 +378,8 @@ test('an out-of-range block ID is refused by name and runs no access', async ({ 
   }
 
   // A refused access is a non-access: nothing reached the server, nothing moved.
-  expect(await statNumber(page, 'Server Reads')).toBe(readsBefore);
-  expect(await statNumber(page, 'Server Writes')).toBe(writesBefore);
+  expect(await statNumber(page, 'Buckets read')).toBe(readsBefore);
+  expect(await statNumber(page, 'Buckets written')).toBe(writesBefore);
   expect(await positionMap(page)).toEqual(mapBefore);
 
   // Character count is not byte count. Nine emoji occupy 36 UTF-8 bytes and
@@ -388,14 +388,14 @@ test('an out-of-range block ID is refused by name and runs no access', async ({ 
   await page.locator('#blockValueInput').fill('😀'.repeat(9));
   await page.locator('#writeBlockBtn').click();
   await expect(page.locator('#treeStatus')).toContainText('at most 32 UTF-8 bytes');
-  expect(await statNumber(page, 'Server Reads')).toBe(readsBefore);
-  expect(await statNumber(page, 'Server Writes')).toBe(writesBefore);
+  expect(await statNumber(page, 'Buckets read')).toBe(readsBefore);
+  expect(await statNumber(page, 'Buckets written')).toBe(writesBefore);
   expect(await positionMap(page)).toEqual(mapBefore);
 
   // A valid ID still works afterwards.
   await page.locator('#readBlockBtn').click();
   await expect(page.locator('#treeStatus')).toContainText('READ(block 0)', READY);
-  expect(await statNumber(page, 'Server Reads')).toBeGreaterThan(readsBefore);
+  expect(await statNumber(page, 'Buckets read')).toBeGreaterThan(readsBefore);
 });
 
 test('regression: re-initializing drops the previous vault\'s eviction explanation', async ({
