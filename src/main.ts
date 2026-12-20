@@ -1162,9 +1162,19 @@ function handleTreeAccessError(e: unknown): void {
   $('treeStatus').textContent = `Error: ${e}`;
 }
 
+function setTreeAccessPending(pending: boolean): void {
+  treeAccessInFlight = pending;
+  // Keep focus on the action that started the access. The handlers already
+  // reject overlap, and a vault replacement can still disable controls.
+  for (const id of ['initBtn', 'stepBtn', 'readBlockBtn', 'writeBlockBtn']) {
+    const action = btn(id);
+    action.setAttribute('aria-disabled', String(pending || action.disabled));
+  }
+}
+
 async function stepRandomAccess(): Promise<void> {
   if (!client || treeAccessInFlight) return;
-  treeAccessInFlight = true;
+  setTreeAccessPending(true);
   try {
     const activeClient = client;
     const blockId = cryptoRandInt(N);
@@ -1178,7 +1188,7 @@ async function stepRandomAccess(): Promise<void> {
   } catch (e) {
     handleTreeAccessError(e);
   } finally {
-    treeAccessInFlight = false;
+    setTreeAccessPending(false);
   }
 }
 
@@ -1219,8 +1229,9 @@ async function writeCustomBlock(): Promise<void> {
   }
   const activeClient = client;
   const oldLeaf = activeClient.positionMap.get(blockId) ?? 0;
-  treeAccessInFlight = true;
+  setTreeAccessPending(true);
   try {
+    $('treeStatus').textContent = `Writing block ${blockId}…`;
     await write(activeClient, blockId, bytes);
     if (client !== activeClient) throw new StaleVaultError();
     const newLeaf = activeClient.positionMap.get(blockId) ?? 0;
@@ -1229,7 +1240,7 @@ async function writeCustomBlock(): Promise<void> {
   } catch (e) {
     handleTreeAccessError(e);
   } finally {
-    treeAccessInFlight = false;
+    setTreeAccessPending(false);
   }
 }
 
@@ -1240,8 +1251,9 @@ async function readCustomBlock(): Promise<void> {
   if (blockId === null) return;
   const activeClient = client;
   const oldLeaf = activeClient.positionMap.get(blockId) ?? 0;
-  treeAccessInFlight = true;
+  setTreeAccessPending(true);
   try {
+    $('treeStatus').textContent = `Reading block ${blockId}…`;
     const data = await read(activeClient, blockId);
     if (client !== activeClient) throw new StaleVaultError();
     const newLeaf = activeClient.positionMap.get(blockId) ?? 0;
@@ -1250,7 +1262,7 @@ async function readCustomBlock(): Promise<void> {
   } catch (e) {
     handleTreeAccessError(e);
   } finally {
-    treeAccessInFlight = false;
+    setTreeAccessPending(false);
   }
 }
 

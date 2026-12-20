@@ -585,3 +585,56 @@ test('the hierarchy link opens the comparison and warns before replacing the sha
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('a pending ordinary tree access replaces the previous result and locks the action controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await initializeTree(page);
+  const id = page.locator('#blockIdInput');
+  const status = page.locator('#treeStatus');
+  const read = page.locator('#readBlockBtn');
+  const write = page.locator('#writeBlockBtn');
+  const init = page.locator('#initBtn');
+  await id.fill('2');
+  await read.press('Enter');
+  await expect(status).toContainText('READ(block 2) = "block-2"');
+  await id.fill('5');
+
+  const pausePath = () => page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    crypto.subtle.decrypt = async (algorithm, key, data) => {
+      crypto.subtle.decrypt = decrypt;
+      await new Promise<void>(resolve => {
+        document.addEventListener('complete-classroom-path', () => resolve(), { once: true });
+        document.documentElement.dataset.classroomPathPending = 'true';
+      });
+      delete document.documentElement.dataset.classroomPathPending;
+      return decrypt(algorithm, key, data);
+    };
+  });
+  const letPathFinish = () => page.evaluate(() => document.dispatchEvent(new Event('complete-classroom-path')));
+  await pausePath();
+  await read.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-path-pending', 'true');
+  await expect(status).toHaveText('Reading block 5…');
+  await expect(read).toBeFocused();
+  await expect(write).toHaveAttribute('aria-disabled', 'true');
+  await expect(init).toHaveAttribute('aria-disabled', 'true');
+  await letPathFinish();
+  await expect(status).toContainText('READ(block 5) = "block-5"');
+  await expect(read).toBeEnabled();
+  await expect(read).toBeFocused();
+
+  await page.locator('#blockValueInput').fill('Library café');
+  await pausePath();
+  await write.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-path-pending', 'true');
+  await expect(status).toHaveText('Writing block 5…');
+  await expect(write).toBeFocused();
+  await letPathFinish();
+  await expect(status).toContainText('WRITE(block 5 = "Library café")');
+  await read.press('Enter');
+  await expect(status).toContainText('READ(block 5) = "Library café"');
+  const scan = await new AxeBuilder({ page }).include('#treeStatus').include('#blockIdInput').include('#blockValueInput')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
