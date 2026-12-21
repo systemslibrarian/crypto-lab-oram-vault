@@ -120,7 +120,6 @@ function stopAutoRun(): void {
   if (autoRunInterval) {
     clearInterval(autoRunInterval);
     autoRunInterval = null;
-    btn('autoBtn').textContent = 'Auto-run';
     btn('autoBtn').setAttribute('aria-pressed', 'false');
   }
 }
@@ -258,8 +257,8 @@ function exhibit1(): string {
   <div class="btn-row">
     <button class="btn primary" id="initBtn">Initialize ORAM (${N} blocks)</button>
     <button class="btn" id="stepBtn" disabled aria-disabled="true">Step Random Access</button>
-    <button class="btn" id="autoBtn" disabled aria-disabled="true" aria-pressed="false">Auto-run</button>
-    <button class="btn" id="serverViewBtn" disabled aria-disabled="true" aria-pressed="false">Hide block IDs (server view)</button>
+    <button class="btn" id="autoBtn" disabled aria-disabled="true" aria-pressed="false">Auto-run random accesses</button>
+    <button class="btn" id="serverViewBtn" disabled aria-disabled="true" aria-pressed="false">Hide block IDs in client tree</button>
   </div>
 
   <div class="input-row" role="group" aria-label="Read or write a specific block">
@@ -2192,7 +2191,6 @@ function wireButtons(): void {
     if (autoRunInterval) {
       stopAutoRun();
     } else {
-      btn('autoBtn').textContent = 'Stop Auto';
       btn('autoBtn').setAttribute('aria-pressed', 'true');
       autoRunInterval = setInterval(() => void stepRandomAccess(), 1200);
     }
@@ -2201,7 +2199,6 @@ function wireButtons(): void {
     serverViewMode = !serverViewMode;
     // When ON, the client tree collapses to the server's opaque view so the
     // learner can flip the block-ID contrast on and off in place.
-    btn('serverViewBtn').textContent = serverViewMode ? 'Reveal client block IDs' : 'Hide block IDs (server view)';
     btn('serverViewBtn').setAttribute('aria-pressed', String(serverViewMode));
     renderBothTrees(lastAccessedLeaf, lastRemap?.block ?? null);
   });

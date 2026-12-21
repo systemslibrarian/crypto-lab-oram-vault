@@ -295,16 +295,32 @@ test('the server tree shows no block IDs and the client tree accounts for every 
   await expect(page.locator('#clientTree rect.bucket-rect.on-path')).toHaveCount(p.L + 1);
   await expect(page.locator('#serverTree rect.bucket-rect')).toHaveCount(p.buckets);
 
-  // Toggling to server view must actually remove the IDs, not just relabel.
-  await page.locator('#serverViewBtn').click();
-  await expect(page.locator('#serverViewBtn')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#serverViewBtn')).toHaveText('Reveal client block IDs');
+  const serverView = page.locator('#serverViewBtn');
+  await expect(serverView).toHaveAttribute('aria-pressed', 'false');
+  await serverView.press('Enter');
+  await expect(serverView).toHaveAccessibleName('Hide block IDs in client tree');
+  await expect(serverView).toBeFocused();
+  await expect(serverView).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#clientTree text.block-id-label')).toHaveCount(0);
+  await expect(page.locator('#positionMap tbody tr')).toHaveCount(p.N);
+  const scan = await new AxeBuilder({ page }).include('#ex1 .btn-row')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 
-  await page.locator('#serverViewBtn').click();
-  await expect(page.locator('#serverViewBtn')).toHaveAttribute('aria-pressed', 'false');
+  await serverView.press('Space');
+  await expect(serverView).toHaveAccessibleName('Hide block IDs in client tree');
+  await expect(serverView).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#clientTree text.block-id-label')).toHaveCount(slots);
   expect(await treeBlockIds(page, 'clientTree')).toEqual(real);
+
+  const autoRun = page.locator('#autoBtn');
+  await autoRun.press('Enter');
+  await expect(autoRun).toHaveAccessibleName('Auto-run random accesses');
+  await expect(autoRun).toHaveAttribute('aria-pressed', 'true');
+  await expect(autoRun).toBeFocused();
+  await autoRun.press('Space');
+  await expect(autoRun).toHaveAccessibleName('Auto-run random accesses');
+  await expect(autoRun).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('the eviction explanation is legal under the position map it is drawn from', async ({

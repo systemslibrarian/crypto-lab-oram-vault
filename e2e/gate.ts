@@ -430,10 +430,10 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('exhibit 2: one random access');
 
   // The client tree collapses to the server's opaque rendering — a different
-  // set of SVG fills, and the toggle's own pressed label.
+  // set of SVG fills, and the toggle's own pressed state.
   await page.locator('#serverViewBtn').click();
   await expect(page.locator('#serverViewBtn')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#serverViewBtn')).toHaveText('Reveal client block IDs');
+  await expect(page.locator('#serverViewBtn')).toHaveAccessibleName('Hide block IDs in client tree');
   await scanAt('exhibit 2: client tree hidden behind the server view');
   await page.locator('#serverViewBtn').click();
   await expect(page.locator('#serverViewBtn')).toHaveAttribute('aria-pressed', 'false');
@@ -459,13 +459,13 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // Auto-run is exercised but deliberately NOT scanned: it mutates the trees,
   // the position map, the stash and the stats every 1200ms, so any scan of that
   // state races its own subject. It paints nothing the stepped state above does
-  // not, apart from the button's own pressed label, which is asserted here.
+  // not, apart from the button's own pressed state, which is asserted here.
   await page.locator('#autoBtn').click();
   await expect(page.locator('#autoBtn')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#autoBtn')).toHaveText('Stop Auto');
+  await expect(page.locator('#autoBtn')).toHaveAccessibleName('Auto-run random accesses');
   await page.locator('#autoBtn').click();
   await expect(page.locator('#autoBtn')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#autoBtn')).toHaveText('Auto-run');
+  await expect(page.locator('#autoBtn')).toHaveAccessibleName('Auto-run random accesses');
 
   // ── Exhibit 3: the seven-step walkthrough ─────────────────────────────────
   await openTab(2);

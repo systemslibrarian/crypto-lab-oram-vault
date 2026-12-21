@@ -282,6 +282,7 @@ button.btn {
   min-width: 2.75rem;
 }
 button.btn:hover { background: var(--border); }
+button.btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 button.btn:disabled, #initBtn[aria-disabled="true"], #walkInitBtn[aria-disabled="true"], #walkNextBtn[aria-disabled="true"], #hierRunBtn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 button.btn.primary { background: var(--btn-primary-bg); border-color: var(--server); color: var(--on-accent); }
 button.btn.primary:hover { background: var(--btn-primary-bg-hover); }
