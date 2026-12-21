@@ -22,9 +22,9 @@ jobs:
       - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "047d29a456d3b3e7929daf0962a6fd4bf0bbdb9f"
+          test "$(git rev-parse HEAD^)" = "aa1fa2a51716a59133ca8782891bfb4f8e0b0572"
           git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/oram-student-reviewed-paths
-          printf '%s\n' .github/workflows/deploy.yml e2e/claims.spec.ts e2e/gate.ts src/main.ts src/style.css | diff - /tmp/oram-student-reviewed-paths
+          printf '%s\n' .github/workflows/deploy.yml | diff - /tmp/oram-student-reviewed-paths
           test "$(git rev-parse HEAD:e2e/claims.spec.ts)" = "9e815ad4a3cf0bf5017693c8c4e7c43b84c8e943"
           test "$(git rev-parse HEAD:e2e/gate.ts)" = "8b39b36f514a406ec6b7f25c18ed69ff79324d5c"
           test "$(git rev-parse HEAD:src/main.ts)" = "be676d52e04b7de176b6edd594e6aea53c748009"
@@ -43,14 +43,14 @@ jobs:
         run: |
           set -euo pipefail
           cat > /tmp/oram-student-reviewed.sha256 <<'CHECKSUMS'
-          af8b2ea3145210d00d513611eae5f3d945066163202a1504e37096d99ce7cfd9  dist/assets/index-CuqxL8jt.js
-          b7199a431988cf8c671dd77bed8d4dd1c52913c0a8ea6ccfe881d3b40c3f9ab0  dist/assets/index-CuqxL8jt.js.map
+          b6a146f225e8751daccf3f5135589c7cc08814caa71c0a6f4c45f45a129e3f4a  dist/assets/index-BSpVx_kf.js
+          be2c13d38f994beb1dcc392a9f1f61dc16464ec126167e2668d15a5638d27f27  dist/assets/index-BSpVx_kf.js.map
           bf27913bd21375c3532ec03120b3d63dd9a2e59160e14392f8eebfd0ae1c4ff3  dist/assets/index-DrsoIWzT.css
           f95892426aea31d44f58d06821bf57dd224f43e710d8bf9242bf8ece2e8e25c3  dist/assets/oram-worker-CQOD4jJg.js
           f7042fc6f4f13d3323c95cf06eebd6a92f05840cf0bf3c7d26d202a26899e223  dist/assets/oram-worker-CQOD4jJg.js.map
-          869c08c8ed2f45e43bc7b49e7a4e3293743a8128eedba0c732b879c678368a8b  dist/assets/runtime-BUWis5qf.js
-          94de425c63c4fae13e406b565c41d11b26c1999cea3ce65d7064b790a5dea21c  dist/assets/runtime-BUWis5qf.js.map
-          c11652a798350df14db133f1380ba9b2f7c02f597e51106052a233ca47c2bedd  dist/index.html
+          3a33c4065d66ce43fc6b8386aee2e7f4d270bcdffc8536d9f00f9f93432cc51b  dist/assets/runtime-C4uTUuGR.js
+          98404775f4a6d130656d7f9866d4ec46006e83c73cc3c2a35d8159b5c6f924ca  dist/assets/runtime-C4uTUuGR.js.map
+          d0486b2b1a15e5dc15564b4e17762bc5c009a3cc8aaf00d2033108c4e0808a6e  dist/index.html
           e852f518c7a3d739bc84c4c6f16984452b4fc8238cb1e7185efb91b2f475828a  dist/oram-vault-python-kit.zip
           8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
           22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
