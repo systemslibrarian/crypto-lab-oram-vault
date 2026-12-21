@@ -76,7 +76,9 @@ test('tree controls refuse block IDs that would round to another value', async (
     await expect(id).toHaveValue(value);
     await page.locator(button).press('Enter');
     await expect(status).toContainText('Invalid block ID', READY);
+    await expect(id).toBeFocused();
     await expect(id).toHaveAttribute('aria-invalid', 'true');
+    await expect(id).toHaveAccessibleDescription(/Invalid block ID — enter an integer in \[0, 15\]/);
     await expect(serverReads).toHaveText(before);
   }
 
@@ -84,8 +86,13 @@ test('tree controls refuse block IDs that would round to another value', async (
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 
+  await page.locator('#stepBtn').press('Enter');
+  await expect(status).toContainText('server read+wrote path', READY);
+  await expect(id).toHaveAccessibleDescription(/Invalid block ID — enter an integer in \[0, 15\]/);
+
   await id.fill('0');
   await expect(id).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(id).toHaveAccessibleDescription('Enter the block ID using digits 0–9.');
   await page.locator('#readBlockBtn').press('Enter');
   await expect(status).toContainText('READ(block 0) = "block-0"', READY);
 });

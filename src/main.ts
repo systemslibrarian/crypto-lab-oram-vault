@@ -264,7 +264,7 @@ function exhibit1(): string {
   <div class="input-row" role="group" aria-label="Read or write a specific block">
     <label for="blockIdInput">Block</label>
     <input type="number" id="blockIdInput" min="0" max="${N - 1}" value="5"
-           inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" aria-describedby="blockIdHelp" aria-errormessage="treeStatus" />
+           inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" aria-describedby="blockIdHelp" />
     <label for="blockValueInput">Value (≤32 UTF-8 bytes)</label>
     <input type="text" id="blockValueInput" value="SECRET"
            aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp" />
@@ -272,6 +272,7 @@ function exhibit1(): string {
     <button class="btn" id="readBlockBtn" disabled aria-disabled="true">Read</button>
   </div>
   <p class="section-note" id="blockIdHelp">Enter the block ID using digits 0–9.</p>
+  <span id="blockIdError" hidden></span>
   <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
   <span id="blockValueError" hidden></span>
 
@@ -1199,8 +1200,12 @@ function readBlockIdInput(): number | null {
   // Validate the text before using the numeric value. An empty field or
   // a rounded fractional value can otherwise address an unintended block.
   if (/^\d+$/.test(raw) && id < N) return id;
+  const message = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
+  $('blockIdError').textContent = message;
+  $('treeStatus').textContent = message;
   input.setAttribute('aria-invalid', 'true');
-  $('treeStatus').textContent = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
+  input.setAttribute('aria-describedby', 'blockIdHelp blockIdError');
+  input.focus();
   return null;
 }
 
@@ -2202,7 +2207,17 @@ function wireButtons(): void {
     btn('serverViewBtn').setAttribute('aria-pressed', String(serverViewMode));
     renderBothTrees(lastAccessedLeaf, lastRemap?.block ?? null);
   });
-  $('blockIdInput').addEventListener('input', () => $('blockIdInput').removeAttribute('aria-invalid'));
+  $('blockIdInput').addEventListener('input', () => {
+    const input = $('blockIdInput');
+    if (!input.hasAttribute('aria-invalid')) return;
+    const error = $('blockIdError');
+    if ($('treeStatus').textContent === error.textContent) {
+      $('treeStatus').textContent = 'Block ID changed. Press Read or Write to use it.';
+    }
+    input.removeAttribute('aria-invalid');
+    input.setAttribute('aria-describedby', 'blockIdHelp');
+    error.textContent = '';
+  });
   $('blockValueInput').addEventListener('input', () => {
     const input = $('blockValueInput');
     if (!input.hasAttribute('aria-invalid')) return;
