@@ -2219,11 +2219,23 @@ function wireButtons(): void {
     error.textContent = '';
   });
   $('blockValueInput').addEventListener('input', () => {
-    const input = $('blockValueInput');
+    const input = $('blockValueInput') as HTMLInputElement;
     if (!input.hasAttribute('aria-invalid')) return;
     const error = $('blockValueError');
-    if ($('treeStatus').textContent === error.textContent) {
-      $('treeStatus').textContent = 'Value changed. Press Write to store it.';
+    const status = $('treeStatus');
+    const isShowingError = status.textContent === error.textContent;
+    try {
+      textToBytes(input.value);
+    } catch (failure) {
+      if (failure instanceof RangeError) {
+        error.textContent = failure.message;
+        if (isShowingError) status.textContent = failure.message;
+        return;
+      }
+      throw failure;
+    }
+    if (isShowingError) {
+      status.textContent = 'Value changed. Press Write to store it.';
     }
     input.removeAttribute('aria-invalid');
     input.setAttribute('aria-describedby', 'blockValueHelp');

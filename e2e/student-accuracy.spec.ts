@@ -160,6 +160,13 @@ test('overlong text is refused without truncating the entry or accessing the vau
     await expect(field).toHaveValue(overlong);
   }
 
+  const beforeEdit = await serverReads.innerText();
+  await field.fill('📚'.repeat(8) + 'A');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription(/Block text must be at most 32 UTF-8 bytes/);
+  await expect(status).toContainText('Block text must be at most 32 UTF-8 bytes.');
+  await expect(serverReads).toHaveText(beforeEdit);
+
   await page.locator('#readBlockBtn').click();
   await expect(status).toContainText('READ(block 5) = "block-5"', READY);
   for (const exact of ['A'.repeat(32), '📚'.repeat(8)]) {
