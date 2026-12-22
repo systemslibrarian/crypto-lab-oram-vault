@@ -82,6 +82,12 @@ test('tree controls refuse block IDs that would round to another value', async (
     await expect(serverReads).toHaveText(before);
   }
 
+  await id.fill('16');
+  await expect(id).toHaveAttribute('aria-invalid', 'true');
+  await expect(id).toHaveAccessibleDescription(/Invalid block ID — enter an integer in \[0, 15\]/);
+  await expect(status).toContainText('Invalid block ID');
+  await expect(serverReads).toHaveText(before);
+
   const scan = await new AxeBuilder({ page }).include('.input-row').include('#treeStatus')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
@@ -90,11 +96,13 @@ test('tree controls refuse block IDs that would round to another value', async (
   await expect(status).toContainText('server read+wrote path', READY);
   await expect(id).toHaveAccessibleDescription(/Invalid block ID — enter an integer in \[0, 15\]/);
 
-  await id.fill('0');
+  const afterStep = Number(await serverReads.innerText());
+  await id.fill('15');
   await expect(id).not.toHaveAttribute('aria-invalid', 'true');
   await expect(id).toHaveAccessibleDescription('Enter the block ID using digits 0–9.');
   await page.locator('#readBlockBtn').press('Enter');
-  await expect(status).toContainText('READ(block 0) = "block-0"', READY);
+  await expect(status).toContainText('READ(block 15) = "block-15"', READY);
+  await expect(serverReads).toHaveText(String(afterStep + 5));
 });
 
 test('fixed-size text blocks preserve a leading BOM and refuse ambiguous trailing NUL', async ({ page }) => {

@@ -1192,14 +1192,19 @@ async function stepRandomAccess(): Promise<void> {
   }
 }
 
-/** Validate the block-id input against [0, N). Returns null if invalid. */
-function readBlockIdInput(): number | null {
-  const input = $('blockIdInput') as HTMLInputElement;
-  const raw = input.value.trim();
+function parseBlockId(value: string): number | null {
+  const raw = value.trim();
   const id = Number(raw);
   // Validate the text before using the numeric value. An empty field or
   // a rounded fractional value can otherwise address an unintended block.
-  if (/^\d+$/.test(raw) && id < N) return id;
+  return /^\d+$/.test(raw) && id < N ? id : null;
+}
+
+/** Validate the block-id input against [0, N). Returns null if invalid. */
+function readBlockIdInput(): number | null {
+  const input = $('blockIdInput') as HTMLInputElement;
+  const id = parseBlockId(input.value);
+  if (id !== null) return id;
   const message = `Invalid block ID — enter an integer in [0, ${N - 1}].`;
   $('blockIdError').textContent = message;
   $('treeStatus').textContent = message;
@@ -2208,8 +2213,9 @@ function wireButtons(): void {
     renderBothTrees(lastAccessedLeaf, lastRemap?.block ?? null);
   });
   $('blockIdInput').addEventListener('input', () => {
-    const input = $('blockIdInput');
+    const input = $('blockIdInput') as HTMLInputElement;
     if (!input.hasAttribute('aria-invalid')) return;
+    if (parseBlockId(input.value) === null) return;
     const error = $('blockIdError');
     if ($('treeStatus').textContent === error.textContent) {
       $('treeStatus').textContent = 'Block ID changed. Press Read or Write to use it.';
