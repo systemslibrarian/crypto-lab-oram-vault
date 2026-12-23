@@ -61,6 +61,7 @@ The demo presents eight exhibits: the access-pattern attack and side-channel thr
 - Obladi is related oblivious-OLTP work but builds on Ring ORAM, not Path ORAM.
 - Goldreich–Ostrovsky's 1996 Ω(log N) lower bound applied to statistically secure balls-in-bins ORAMs; Larsen–Nielsen proved the general online computational bound in 2018. OptORAMa supplied the first asymptotically optimal general ORAM in 2020.
 - The 16-line pseudocode makes Path ORAM the simplest practical ORAM construction.
+- Four neighbouring labs (linked under Related Demos): Oblivious Shelf — 2-server IT-PIR hides a single query index instead of access patterns. Patron Shield — IT-PIR applied to library catalog privacy. PSI Gate — private set intersection for contact discovery. Silent Tally — Shamir-based MPC secure sum.
 
 ## How to Run Locally
 
@@ -70,13 +71,6 @@ cd crypto-lab-oram-vault
 npm install
 npm run dev
 ```
-
-## Related Demos
-
-- [crypto-lab-oblivious-shelf](https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/) — 2-server IT-PIR hides a single query index instead of access patterns.
-- [crypto-lab-patron-shield](https://systemslibrarian.github.io/crypto-lab-patron-shield/) — IT-PIR applied to library catalog privacy.
-- [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection for contact discovery.
-- [crypto-lab-silent-tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) — Shamir-based MPC secure sum.
 
 ## Eight Exhibits
 
@@ -248,17 +242,31 @@ Primary multi-client sources, with the sections read:
 ## Primary Sources
 
 The visible Further reading section, Challenge cards and this list are generated
-from the same pinned reading data.
+from the same pinned reading data, `src/reading.json`. After a change to it or to
+`src/related.json`, run `npm run reading:write`; the build runs `npm run reading:check`.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
-- **Path ORAM tree and walkthrough, Challenge, Security caveats.** Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. [doi:10.1145/3177872](https://doi.org/10.1145/3177872) — Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration. (Catalog CL266; Crossref checked 2026-12-12.)
-- **Access-pattern problem, Path versus hierarchy, Challenge.** Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553) — Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Its abstract defines an oblivious machine: the sequence in which it accesses memory locations is equivalent for any two inputs with the same running time. This is why both of your schedules must have the same length. (Catalog CL18631; Crossref checked 2026-12-12.)
-- **Access-pattern problem.** Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542. [doi:10.1007/978-3-319-96881-0_18](https://doi.org/10.1007/978-3-319-96881-0_18) — Access-pattern problem: Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound. (Catalog CL4503; Crossref checked 2026-12-12.)
-- **Distrustful clients, Security caveats.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664. [doi:10.1007/978-3-319-61204-1_32](https://doi.org/10.1007/978-3-319-61204-1_32) — Distrustful clients: Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting. Security caveats: The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness. (Catalog CL4519; Crossref checked 2026-12-12.)
-- **Distrustful clients.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47. [doi:10.3233/jcs-171030](https://doi.org/10.3233/jcs-171030) — Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize. (Catalog CL4533; Crossref checked 2026-12-12.)
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Path ORAM tree and walkthrough, Challenge, Security caveats.** Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. [doi:10.1145/3177872](https://doi.org/10.1145/3177872). Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration.
+- **Access-pattern problem, Path versus hierarchy, Challenge.** Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553). Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Its abstract defines an oblivious machine: the sequence in which it accesses memory locations is equivalent for any two inputs with the same running time. This is why both of your schedules must have the same length.
+- **Access-pattern problem.** Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542. [doi:10.1007/978-3-319-96881-0_18](https://doi.org/10.1007/978-3-319-96881-0_18). Access-pattern problem: Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound.
+- **Distrustful clients, Security caveats.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664. [doi:10.1007/978-3-319-61204-1_32](https://doi.org/10.1007/978-3-319-61204-1_32). Distrustful clients: Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting. Security caveats: The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness.
+- **Distrustful clients.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47. [doi:10.3233/jcs-171030](https://doi.org/10.3233/jcs-171030). Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize.
 
 <!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Oblivious Shelf](https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/)
+- [Patron Shield](https://systemslibrarian.github.io/crypto-lab-patron-shield/)
+- [PSI Gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/)
+- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Testing
 
@@ -352,7 +360,7 @@ code runs:
 
 ```bash
 npm run typecheck   # tsc --noEmit over src + tests
-npm test            # vitest run (142 tests, including the Python kit's 25 when python3 is installed)
+npm test            # vitest run (144 tests, including the Python kit's 25 when python3 is installed)
 npm run test:mutation # clean baseline, then all 39 mutations caught (17 Challenge, 12 hierarchy, 10 multi-client)
 npm run test:a11y   # Playwright: 57 claim, Challenge, reading, border and axe tests
 npm run test:workflow

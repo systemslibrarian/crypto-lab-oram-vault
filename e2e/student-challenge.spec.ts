@@ -43,7 +43,9 @@ test.describe.serial('shared Python Challenge', () => {
     const callout = page.locator('.challenge-callout');
     await expect(callout).toHaveText('🎯 Challenge — write your own attack in Python and measure it →');
     await expect(page.locator('.cl-hero + .challenge-callout')).toHaveCount(1);
-    await expect(page.getByRole('tab').last()).toHaveText('Challenge');
+    // The exhibit strip numbers each tab; the number is aria-hidden, so the tab is still named "Challenge".
+    await expect(page.getByRole('tab').last()).toHaveText('08 Challenge');
+    await expect(page.getByRole('tab').last()).toHaveAccessibleName('Challenge');
     await callout.locator('a').click();
     await expect(page).toHaveURL(/#challenge$/);
     await expect(page.locator('#student-code')).toBeVisible();

@@ -14,7 +14,9 @@ describe('UI shell bootstraps without runtime errors', () => {
   it('renders all eight exhibit tabs, with Challenge last', () => {
     const tabs = document.querySelectorAll('[role="tab"]');
     expect(tabs.length).toBe(8);
-    expect(tabs.item(7).textContent).toBe('Challenge');
+    // The exhibit strip numbers each tab; the number is aria-hidden, so the tab's name is its title alone.
+    expect(tabs.item(7).textContent).toBe('08 Challenge');
+    expect(tabs.item(7).querySelector('[aria-hidden="true"]')!.textContent).toBe('08');
   });
 
   it('renders every wired control', () => {

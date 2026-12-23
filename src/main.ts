@@ -38,7 +38,6 @@ import {
   runTamperControls,
   runTraceShape,
 } from './multiclient/scenario.js';
-import { readingSectionMarkup } from './reading.js';
 import { mountOramChallenge } from './student-challenge.js';
 
 // ─── ORAM parameters ────────────────────────────────────────────────────────
@@ -131,18 +130,6 @@ function stopAutoRun(): void {
 function buildShell(): void {
   const app = document.getElementById('app')!;
   app.innerHTML = `
-<nav aria-label="Exhibit tabs">
-  <div role="tablist" aria-label="Exhibits" id="tablist">
-    <button class="nav-tab active" role="tab" aria-selected="true"  aria-controls="ex0" id="tab0" data-tab="0">1 · Access-Pattern Problem</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex1" id="tab1" data-tab="1">2 · Tree Visualization</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex2" id="tab2" data-tab="2">3 · Access Walkthrough</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex3" id="tab3" data-tab="3">4 · Adversary vs. Client</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex4" id="tab4" data-tab="4">5 · Costs &amp; When to Use</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex5" id="tab5" data-tab="5">6 · Path vs. Hierarchy</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="ex6" id="tab6" data-tab="6">7 · Distrustful Clients</button>
-    <button class="nav-tab"        role="tab" aria-selected="false" aria-controls="challenge" id="tab7" data-tab="7">Challenge</button>
-  </div>
-</nav>
 <main id="main-content">
   <header class="cl-hero">
     <div class="cl-hero-main">
@@ -158,6 +145,18 @@ function buildShell(): void {
   <aside class="challenge-callout" aria-label="Challenge entry">
     <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
   </aside>
+  <nav aria-label="Exhibit tabs">
+    <div class="exhibit-strip" role="tablist" aria-label="Exhibits" id="tablist">
+      <button class="exhibit-strip-item" role="tab" aria-selected="true"  aria-controls="ex0" id="tab0" data-tab="0"><span class="exhibit-strip-num" aria-hidden="true">01</span> Access-Pattern Problem</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex1" id="tab1" data-tab="1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Tree Visualization</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex2" id="tab2" data-tab="2"><span class="exhibit-strip-num" aria-hidden="true">03</span> Access Walkthrough</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex3" id="tab3" data-tab="3"><span class="exhibit-strip-num" aria-hidden="true">04</span> Adversary vs. Client</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex4" id="tab4" data-tab="4"><span class="exhibit-strip-num" aria-hidden="true">05</span> Costs &amp; When to Use</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex5" id="tab5" data-tab="5"><span class="exhibit-strip-num" aria-hidden="true">06</span> Path vs. Hierarchy</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="ex6" id="tab6" data-tab="6"><span class="exhibit-strip-num" aria-hidden="true">07</span> Distrustful Clients</button>
+      <button class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="challenge" id="tab7" data-tab="7"><span class="exhibit-strip-num" aria-hidden="true">08</span> Challenge</button>
+    </div>
+  </nav>
   ${exhibit0()}
   ${exhibit1()}
   ${exhibit2()}
@@ -166,13 +165,7 @@ function buildShell(): void {
   ${exhibit5()}
   ${exhibit6()}
   <section class="exhibit challenge-host" id="challenge" role="tabpanel" aria-labelledby="tab7" tabindex="0" hidden></section>
-</main>
-<section id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
-<footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;opacity:.85;font-family:ui-monospace,Menlo,Consolas,monospace">
-  <div><strong>Related demos:</strong> <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/">oblivious-shelf</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-patron-shield/">patron-shield</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-psi-gate/">psi-gate</a> &middot; <a class="footer-link" href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">silent-tally</a></div>
-  <div style="margin-top:.5rem"><a class="footer-link" href="https://github.com/systemslibrarian/crypto-lab-oram-vault">Source on GitHub</a> &middot; <a class="footer-link" href="https://crypto-lab.systemslibrarian.dev/">More crypto-lab demos</a></div>
-  <div style="margin-top:.75rem;opacity:.75">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>`;
+</main>`;
 }
 
 // ─── Exhibit 0 ───────────────────────────────────────────────────────────────
@@ -1772,7 +1765,6 @@ function setupTabs(): void {
 
     tabs.forEach((t, i) => {
       const active = i === idx;
-      t.classList.toggle('active', active);
       t.setAttribute('aria-selected', String(active));
       t.setAttribute('tabindex', active ? '0' : '-1');
     });
@@ -1788,7 +1780,13 @@ function setupTabs(): void {
   }
 
   tabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => activateTab(idx));
+    tab.addEventListener('click', (e: MouseEvent) => {
+      activateTab(idx);
+      // A pointer click brings the panel's top to just under the sticky top bar. Keyboard
+      // activation (a click with `detail` 0) and the arrow keys do not scroll, so the
+      // focused tab stays in view.
+      if (e.detail > 0) panels[idx]?.scrollIntoView({ block: 'start' });
+    });
     tab.addEventListener('keydown', (e: KeyboardEvent) => {
       let next = idx;
       if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
@@ -1815,6 +1813,11 @@ function setupTabs(): void {
     const target = document.getElementById(location.hash.slice(1));
     const index = panels.findIndex((panel) => target && panel.contains(target));
     if (index >= 0) activateTab(index);
+    // The panel was hidden when the browser followed the link, and the strip now stands
+    // between the Challenge callout and the panel, so go to the opened panel's top.
+    if (index >= 0 && panels[index] === target) {
+      requestAnimationFrame(() => target?.scrollIntoView({ block: 'start' }));
+    }
   }
 
   activateTab(0);
@@ -2287,11 +2290,6 @@ function wireButtons(): void {
 // ─── Entry Point ─────────────────────────────────────────────────────────────
 buildShell();
 mountOramChallenge(document.getElementById('challenge') as HTMLElement);
-const reading = document.getElementById('lecture-reading');
-if (reading) {
-  const fragment = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
-  reading.replaceChildren(...Array.from(fragment.body.childNodes));
-}
 setupTabs();
 wireButtons();
 

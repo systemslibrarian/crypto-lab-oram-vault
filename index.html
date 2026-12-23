@@ -135,7 +135,44 @@
   })();
 </script>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <div id="app"></div>
+  <div class="page-column">
+    <div id="app"></div>
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Path ORAM tree and walkthrough, Challenge, Security caveats.</strong> Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. <a href="https://doi.org/10.1145/3177872" target="_blank" rel="noopener noreferrer">doi:10.1145/3177872</a>. Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration.</li>
+      <li><strong>Access-pattern problem, Path versus hierarchy, Challenge.</strong> Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. <a href="https://doi.org/10.1145/233551.233553" target="_blank" rel="noopener noreferrer">doi:10.1145/233551.233553</a>. Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Its abstract defines an oblivious machine: the sequence in which it accesses memory locations is equivalent for any two inputs with the same running time. This is why both of your schedules must have the same length.</li>
+      <li><strong>Access-pattern problem.</strong> Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542. <a href="https://doi.org/10.1007/978-3-319-96881-0_18" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-96881-0_18</a>. Access-pattern problem: Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound.</li>
+      <li><strong>Distrustful clients, Security caveats.</strong> Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664. <a href="https://doi.org/10.1007/978-3-319-61204-1_32" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-61204-1_32</a>. Distrustful clients: Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting. Security caveats: The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness.</li>
+      <li><strong>Distrustful clients.</strong> Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47. <a href="https://doi.org/10.3233/jcs-171030" target="_blank" rel="noopener noreferrer">doi:10.3233/jcs-171030</a>. Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-oblivious-shelf/">Oblivious Shelf</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-patron-shield/">Patron Shield</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-psi-gate/">PSI Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">Silent Tally</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+    <footer class="scripture-footer">
+      <p class="footer-links"><a href="https://github.com/systemslibrarian/crypto-lab-oram-vault">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/">More crypto-lab demos</a></p>
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+    </footer>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

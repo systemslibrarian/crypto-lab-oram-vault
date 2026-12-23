@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:mutation": "node scripts/mutations.mjs",
     "test:challenge-mutation": "node scripts/challenge-mutation-evidence.mjs",
     "test:workflow": "node --test tests/workflow-controls.test.mjs",
-    "test:reading": "node tools/reading-sync.mjs check",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:a11y": "playwright test"

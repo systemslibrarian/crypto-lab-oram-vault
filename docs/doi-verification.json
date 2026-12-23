@@ -1,0 +1,97 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 12 December 2026 Crossref check already recorded in this repository; no new lookup was made.",
+  "records": [
+    {
+      "doi": "10.1145/3177872",
+      "title": "Path ORAM: An Extremely Simple Oblivious RAM Protocol",
+      "authors": [
+        "Emil Stefanov",
+        "Marten van Dijk",
+        "Elaine Shi",
+        "T.-H. Hubert Chan",
+        "Christopher Fletcher",
+        "Ling Ren",
+        "Xiangyao Yu",
+        "Srinivas Devadas"
+      ],
+      "year": 2018,
+      "venue": "Journal of the ACM",
+      "volume": "65",
+      "issue": "4",
+      "pages": "1-26",
+      "catalogId": "CL266",
+      "citation": "Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1145/233551.233553",
+      "title": "Software protection and simulation on oblivious RAMs",
+      "authors": [
+        "Oded Goldreich",
+        "Rafail Ostrovsky"
+      ],
+      "year": 1996,
+      "venue": "Journal of the ACM",
+      "volume": "43",
+      "issue": "3",
+      "pages": "431-473",
+      "catalogId": "CL18631",
+      "citation": "Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/978-3-319-96881-0_18",
+      "title": "Yes, There is an Oblivious RAM Lower Bound!",
+      "authors": [
+        "Kasper Green Larsen",
+        "Jesper Buus Nielsen"
+      ],
+      "year": 2018,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "523-542",
+      "catalogId": "CL4503",
+      "citation": "Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/978-3-319-61204-1_32",
+      "title": "Maliciously Secure Multi-Client ORAM",
+      "authors": [
+        "Matteo Maffei",
+        "Giulio Malavolta",
+        "Manuel Reinert",
+        "Dominique Schröder"
+      ],
+      "year": 2017,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "645-664",
+      "catalogId": "CL4519",
+      "citation": "Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.3233/jcs-171030",
+      "title": "Group ORAM for privacy and access control in outsourced personal records",
+      "authors": [
+        "Matteo Maffei",
+        "Giulio Malavolta",
+        "Manuel Reinert",
+        "Dominique Schröder"
+      ],
+      "year": 2019,
+      "venue": "Journal of Computer Security",
+      "volume": "27",
+      "issue": "1",
+      "pages": "1-47",
+      "catalogId": "CL4533",
+      "citation": "Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

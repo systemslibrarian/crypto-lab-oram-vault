@@ -124,10 +124,8 @@ body {
 .cl-hero-why-text{margin:.35rem 0 0;font-size:.95rem;line-height:1.5;color:var(--text);}
 @media (max-width:640px){.cl-hero{flex-direction:column;}.cl-hero-why{flex-basis:auto;width:100%;}.cl-hero-main{flex-basis:auto;min-width:0;}}
 
-/* Scope to the page's own tab nav (inside #app). Without #app this bleeds onto
-   the shared, always-dark header's <nav class="cl-actions">, repainting it light
-   and breaking header text contrast. */
-#app nav {
+/* The list of related labs inside exhibit 5. */
+#ex4 nav {
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -135,26 +133,72 @@ body {
   scrollbar-width: none;
 }
 
-#app nav::-webkit-scrollbar { display: none; }
+#ex4 nav::-webkit-scrollbar { display: none; }
 
-.nav-tab {
-  padding: 0.7rem 1.2rem;
-  border: none;
-  background: transparent;
-  color: var(--text2);
+/* One column for the whole page: #app (which holds <main>), Further reading,
+   Related demos and the footer all share its left and right edges. */
+.page-column { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+main { padding: 1.5rem 0 0; }
+
+/* ===== Exhibit strip (the tab list) ===== */
+/* --strip-line is the cell boundary. --control-border is 4.10:1 on the page,
+   3.87:1 on a cell and 3.39:1 on a hovered cell (light palette: 5.08, 4.58,
+   4.11). e2e/nontext.ts measures borders, not box-shadows, so each cell draws
+   its own top and left line as a real border; the list draws the right and
+   bottom edge. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 1.25rem 0; }
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: var(--bg2);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  font-size: 0.88rem;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+}
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text2); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--client) 8%, var(--bg2)); }
+/* Drawn inward: the strip clips whatever its cells paint outside themselves. */
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--client); outline-offset: -2px; }
+.exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--client); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--ink-client); }
+/* Eight cells in one row get too narrow for their words on a tablet. */
+@media (max-width: 960px) {
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .exhibit-strip[role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .exhibit-strip-item[aria-selected="true"] { border-bottom-color: Highlight; }
 }
 
-.nav-tab:hover { color: var(--text); }
-.nav-tab.active { color: var(--client); border-bottom-color: var(--client); }
-
-main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
-
-section.exhibit { display: none; }
+/* scroll-margin-top lands a panel under the sticky top bar. */
+section.exhibit { display: none; scroll-margin-top: 5rem; }
 section.exhibit.active { display: block; }
 
 .challenge-callout {
@@ -197,36 +241,6 @@ section.exhibit.active { display: block; }
 #challenge,
 #challenge :is(#student-code, input, select, pre, code) {
   font-variant-ligatures: none;
-}
-
-#lecture-reading {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1rem 1rem 2rem;
-}
-
-#lecture-reading > p,
-#lecture-reading .reading-why { color: var(--text2); }
-
-#lecture-reading .reading-list {
-  display: grid;
-  gap: 1rem;
-  padding-left: 1.4rem;
-}
-
-#lecture-reading .reading-list li { line-height: 1.6; }
-
-#lecture-reading .reading-refs {
-  display: block;
-  color: var(--ink-client);
-  font: 700 0.76rem/1.5 var(--mono);
-  letter-spacing: 0.04em;
-}
-
-#lecture-reading a {
-  color: var(--ink-client);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 h2 { font-size: 1.3rem; margin-bottom: 0.4rem; color: var(--client); }
@@ -645,23 +659,55 @@ table.costs tr:hover td { background: var(--bg3); }
 
 .crosslink:hover { border-color: var(--client); color: var(--client); }
 
-/* ===== Footer links ===== */
+/* ===== Source links inside the exhibits ===== */
 /* Theme-aware color (was a hard-coded #35d6bb that failed contrast in light
    mode) plus a persistent underline so they are distinguishable from
-   surrounding text without relying on color alone (link-in-text-block). */
-/* --ink-client, not --client: the footer is an inline `opacity: .85` block, so
-   the light theme's --client (#006a94) composites to rgb(37,127,163) on the page
-   background and measures 4.14:1. --ink-client already exists for exactly this —
-   client-hued ink that has to survive a pale surface — and lands at 4.96:1 here
-   while staying identical to --client in dark mode. */
+   surrounding text without relying on color alone (link-in-text-block).
+   --ink-client is the client-hued ink that survives the pale light surfaces. */
 .footer-link {
   color: var(--ink-client);
   text-decoration: underline;
 }
 
+/* ===== The end of the page: Further reading, Related demos, footer ===== */
+/* All three follow #app in .page-column, so they share the exhibits' edges. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg2);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text2); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+#further-reading a,
+.footer-links a { color: var(--ink-client); text-decoration: underline; text-underline-offset: 3px; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  color: var(--ink-client);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--client); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text2); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+
 /* ===== Responsive tweaks ===== */
 @media (max-width: 480px) {
-  main { padding: 1rem 0.7rem; }
+  .page-column { padding: 0 0.7rem; }
+  main { padding-top: 1rem; }
+  #further-reading { padding: 1rem .9rem .85rem; }
 }
 
 /* ===== Reduced motion ===== */
