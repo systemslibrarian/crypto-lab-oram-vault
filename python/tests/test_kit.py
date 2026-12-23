@@ -6,6 +6,7 @@ Run them with:  python -m unittest discover -s tests
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -230,7 +231,7 @@ class Runner(unittest.TestCase):
 
     def test_path_programs_stay_at_one_half(self):
         # The leaf of the first read is uniform in both worlds, so each program
-        # guesses alike in both. 3000 games: 4.4 standard deviations is 0.04.
+        # guesses alike in both. 4000 games: 3.8 standard deviations is 0.03.
         source = Seeded("oram-vault/path")
 
         def guess_by_leaf(view):
@@ -240,13 +241,17 @@ class Runner(unittest.TestCase):
             reads = [tuple(event["bucket_ids"]) for event in view["events"][0::2]]
             return 0 if len(set(reads)) < len(reads) else 1
 
+        def constant_guess(view):
+            return 0
+
         for schedules, guess in (({"left": [0], "right": [15]}, guess_by_leaf),
-                                 ({"left": [0] * 6, "right": [0, 1, 2, 3, 4, 5]}, guess_by_repeat)):
+                                 ({"left": [0] * 6, "right": [0, 1, 2, 3, 4, 5]}, guess_by_repeat),
+                                 ({"left": [0], "right": [15]}, constant_guess)):
             wins = 0
-            for _ in range(3000):
+            for _ in range(4000):
                 game = ORAMGame("path", randbelow=source)
                 wins += game.finish(guess(game.challenge(schedules))).won
-            self.assertLess(abs(wins / 3000 - 0.5), 0.04)
+            self.assertLess(abs(wins / 4000 - 0.5), 0.03, guess.__name__)
 
     def test_the_program_gets_only_challenge(self):
         for body, message in [
@@ -331,6 +336,13 @@ class Runner(unittest.TestCase):
                 capture_output=True, text=True, cwd=tempfile.gettempdir(), timeout=120,
                 env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             )
+
+        # Every program that the usage text and the README name is in the kit.
+        for text in (run_game.__doc__, (ROOT / "README.md").read_text(encoding="utf-8")):
+            named = re.findall(r"run_game\.py ((?:starters|solutions)/\w+\.py)", text)
+            self.assertTrue(named)
+            for name in named:
+                self.assertTrue((ROOT / name).is_file(), name)
 
         solution = str(ROOT / "solutions" / "plain_address.py")
         result = command(solution, "--mode", "plain", "--trials", "12")

@@ -3,7 +3,7 @@
 
     python run_game.py starters/adversary.py --mode plain
     python run_game.py solutions/plain_address.py --mode plain --trials 100
-    python run_game.py solutions/path_baseline.py --mode path --trials 1000
+    python run_game.py solutions/path_leaf_guess.py --mode path --trials 1000
 
 --mode plain is the page's "Encrypted storage without ORAM".
 --mode path (the default) is the page's "Path ORAM".

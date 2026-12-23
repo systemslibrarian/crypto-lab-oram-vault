@@ -82,8 +82,8 @@ newer is installed.
 
 - CL266, doi:10.1145/3177872: Path ORAM access and remapping.
 - CL18631, doi:10.1145/233551.233553: the definition of an oblivious machine
-  (in the abstract: the access sequence is the same for any two inputs with
-  the same running time).
+  (in the abstract: the sequence in which it accesses memory locations is
+  equivalent for any two inputs with the same running time).
 - CL4503, doi:10.1007/978-3-319-96881-0_18: lower-bound model conditions.
 - CL4519, doi:10.1007/978-3-319-61204-1_32: malicious multi-client and integrity split.
 - CL4533, doi:10.3233/jcs-171030: group access-control setting.

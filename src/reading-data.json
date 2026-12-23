@@ -53,7 +53,7 @@
     ],
     "challenge": [
       { "paper": "path", "why": "Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read." },
-      { "paper": "origin", "why": "Its abstract defines an oblivious machine: the sequence of memory locations it accesses is the same for any two inputs with the same running time. This is why both of your schedules must have the same length." }
+      { "paper": "origin", "why": "Its abstract defines an oblivious machine: the sequence in which it accesses memory locations is equivalent for any two inputs with the same running time. This is why both of your schedules must have the same length." }
     ],
     "caveats": [
       { "paper": "path", "why": "Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration." },
