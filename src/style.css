@@ -682,3 +682,4 @@ table.costs tr:hover td { background: var(--bg3); }
 /* The caveat footnote marker, drawn here rather than held as text, so the
    link's aria-label is its whole accessible name. */
 .caveat-mark::before { content: "*"; }
+#caveats { scroll-margin-top: 5rem; }

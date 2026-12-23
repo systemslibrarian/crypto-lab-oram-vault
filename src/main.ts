@@ -483,7 +483,7 @@ Alternatives:
     </div>
   </nav>
 
-  <h3 id="caveats">Security Caveats</h3>
+  <h3 id="caveats" tabindex="-1">Security Caveats</h3>
   <div class="scenario-wrap" role="group" tabindex="0" aria-label="Security caveats and limitations"><div class="scenario" style="font-size:0.8rem">⚠ Stash overflow: a finite stash can fail; probability depends on bucket size and stash capacity. The paper proves an exponential tail for Z=5 and reports empirical support for Z=4, used here. This toy run proves no production failure probability. Recursion handles the position map, not overflow.
 ⚠ Timing and termination remain visible. Padding, scheduling and constant-time client engineering are separate requirements this browser demo does not implement.
 ⚠ The position map has one leaf label per block, each using L bits when packed. Recursive Path ORAM stores the map in smaller ORAM instances to reduce local storage.
@@ -1821,10 +1821,7 @@ function setupTabs(): void {
   activateLinkedPanel();
   window.addEventListener('hashchange', activateLinkedPanel);
 
-  activateTabExternal = (idx: number): void => {
-    activateTab(idx);
-    tabs[idx]?.focus();
-  };
+  activateTabExternal = activateTab;
 }
 
 // ─── Exhibit 6 logic ─────────────────────────────────────────────────────────
@@ -2262,15 +2259,11 @@ function wireButtons(): void {
   // Exhibit 0 replay
   $('replayBtn').addEventListener('click', () => void replayScenario());
 
-  // Exhibit 0 → caveats live in exhibit 5 (zero-based panel 4); switch first.
-  const ex0Caveats = document.getElementById('ex0CaveatsLink');
-  if (ex0Caveats) {
-    ex0Caveats.addEventListener('click', (e) => {
-      e.preventDefault();
-      activateTabExternal?.(4);
-      document.getElementById('caveats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
+  // Reveal the destination before the browser handles the link's fragment.
+  document.getElementById('ex0CaveatsLink')?.addEventListener('click', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    activateTabExternal?.(4);
+  });
 
   // Exhibit 3
   $('advInitBtn').addEventListener('click', () => void initAdv());
