@@ -193,6 +193,12 @@ section.exhibit.active { display: block; }
   border-radius: var(--radius);
 }
 
+/* Cascadia Code and Fira Code draw -> >= == as one sign, which a beginner cannot type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+
 #lecture-reading {
   max-width: 1100px;
   margin: 0 auto;

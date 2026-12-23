@@ -4,10 +4,11 @@
 
 **Browser-based ORAM lab** implementing Path ORAM from Stefanov et al. "Path ORAM: An Extremely Simple Oblivious RAM Protocol" (CCS 2013, JACM 2018) and a bounded hierarchical-ORAM teaching adaptation grounded in Alibi §2.5/Figure 2 and Goodrich–Mitzenmacher §5/Figure 2.
 
-Its Python-only Challenge lets students submit a direct-address distinguisher as
-an exact positive control, then run the same hidden-schedule game against the
-lab's real Path ORAM in an isolated Worker. A dependency-free take-home kit
-mirrors the game and server-visible trace contract.
+Its Python Challenge lets students play the storage server: they choose two
+read schedules of the same length and guess, from the storage traffic alone,
+which one ran. Without ORAM their program wins every game; against the lab's
+real Path ORAM, run in an isolated Worker, no program does better than a coin
+toss. A dependency-free take-home kit plays the same game.
 
 A fully interactive browser demo of Path ORAM — an Oblivious RAM construction that hides which logical block a client accesses from a storage server in the protocol's stated model. Encryption hides data contents; Path ORAM randomizes and rewrites a full tree path so physical storage locations do not reveal the logical address. Related ORAM research includes secure-processor prototypes, SGX memory/file systems, and oblivious databases, but those systems do not all use Path ORAM.
 
@@ -86,15 +87,31 @@ npm run dev
 5. **Costs and When to Use** — bandwidth overhead table, use-case guide, research-system distinctions, cross-links to related labs
 6. **Path vs. Hierarchy** — one workload executed by both implementations; current-run output verification, fixed all-level probes, fresh HMAC-key rebuilds, measured binary-carry spikes, client/server-state comparison and an executable skipped-probe depth leak. Traffic rows exclude initialization and the final check, which rereads all 16 blocks in each vault.
 7. **Distrustful Clients** — three clients with different rights over one encrypted store; the honest baseline with every release and every refusal derived from live protocol state, the executable failure of sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness with a measured rate, and twelve negative controls including stale state, wrong client, wrong entry, replay, rollback, tampering and a concurrent write
-8. **Challenge** — write `def adversary(oracle) -> int:` in Python, choose two distinct equal-length logical read schedules, and compare exact direct-address leakage with the measured fair-bit baseline of the isolated Path ORAM experiment
+8. **Challenge** — write `def adversary(oracle) -> int:` in Python, choose two different read schedules of the same length, and guess which one ran: first on encrypted storage without ORAM (the first read shows the block id, so a program wins every game), then on the isolated Path ORAM (every program stays at success 1/2)
 
 The Path-based exhibits share one server tree. When an exhibit replaces that tree, the Tree, Walkthrough and live sample panels retire any views of the old tree and ask you to initialize again. Switching tabs alone preserves the current tree.
 
+### Challenge: guess which read schedule ran
+
+The program receives `oracle.challenge`, which it may call once with two
+different schedules of the same length (1 to 6 block ids from 0 to 15). A fresh
+secret bit picks one; the program sees only the read and write events with
+their bucket ids, and returns 0 (left) or 1 (right). A game is won when the
+guess equals the bit. Without ORAM each event names the block's location, and
+the worked program wins every game; its control (a constant guess) wins half.
+With Path ORAM each event is a root-to-leaf path to a random leaf, so the view
+is the same in both worlds: the worked program, the same idea tried on Path
+ORAM, wins half of the games, and so does every other program. Each game may
+take 4 seconds; a broken rule ends the batch as an error. Details and the
+reasoning are in `docs/challenge-contract.md`.
+
 The Challenge uses a separate module Worker and cannot replace that shared
-lesson tree. Download `oram-vault-python-kit.zip` from the panel for
-`oracle.py`, `run_game.py`, starters, solutions, shared fixtures and native
-tests. From a source checkout, the same kit lives in `python/` and runs with
-`python3 python/run_game.py ...` or `python3 -m unittest discover -s python/tests`.
+lesson tree. Download `oram-vault-python-kit.zip` from the panel for the same
+game in Python: `run_game.py` runs a program in a separate process with an
+oracle that offers only `challenge`, with the page's rules, messages and time
+limit. From a source checkout, the kit lives in `python/` and runs with
+`python3 python/run_game.py ...` or `python3 -m unittest discover -s python/tests`
+(npm test runs these too).
 
 ## Protocol Implementation
 
@@ -232,8 +249,8 @@ from the same pinned reading data.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
-- **Path ORAM tree and walkthrough, Challenge, Security caveats.** Emil Stefanov, Marten Van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. [doi:10.1145/3177872](https://doi.org/10.1145/3177872) — Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: The remapping invariant explains why equal-length logical schedules produce server paths whose distribution does not reveal the hidden schedule. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration. (Catalog CL266; Crossref checked 2026-12-12.)
-- **Access-pattern problem, Path versus hierarchy, Challenge.** Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553) — Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Use the paper’s access-pattern definition to distinguish the direct-address positive control from the ORAM experiment. (Catalog CL18631; Crossref checked 2026-12-12.)
+- **Path ORAM tree and walkthrough, Challenge, Security caveats.** Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26. [doi:10.1145/3177872](https://doi.org/10.1145/3177872) — Path ORAM tree and walkthrough: Sections 2–3 give the position map, path read/write procedure and remapping invariant implemented by the tree exhibits. Challenge: Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read. Security caveats: Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration. (Catalog CL266; Crossref checked 2026-12-12.)
+- **Access-pattern problem, Path versus hierarchy, Challenge.** Oded Goldreich and Rafail Ostrovsky, “Software protection and simulation on oblivious RAMs,” Journal of the ACM, vol. 43, no. 3, 1996, pp. 431–473. [doi:10.1145/233551.233553](https://doi.org/10.1145/233551.233553) — Access-pattern problem: Sections 2.3 and 6 define the access-pattern hiding problem and its model rather than treating content encryption as sufficient. Path versus hierarchy: The hierarchical construction supplies the historical baseline for probing and rebuilding levels. Challenge: Its abstract defines an oblivious machine: the sequence of memory locations it accesses is the same for any two inputs with the same running time. This is why both of your schedules must have the same length. (Catalog CL18631; Crossref checked 2026-12-12.)
 - **Access-pattern problem.** Kasper Green Larsen and Jesper Buus Nielsen, “Yes, There is an Oblivious RAM Lower Bound!,” Lecture Notes in Computer Science, 2018, pp. 523–542. [doi:10.1007/978-3-319-96881-0_18](https://doi.org/10.1007/978-3-319-96881-0_18) — Access-pattern problem: Sections 1–2 state the online passive-server model and the client-memory and word-size conditions behind the lower bound. (Catalog CL4503; Crossref checked 2026-12-12.)
 - **Distrustful clients, Security caveats.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Maliciously Secure Multi-Client ORAM,” Lecture Notes in Computer Science, 2017, pp. 645–664. [doi:10.1007/978-3-319-61204-1_32](https://doi.org/10.1007/978-3-319-61204-1_32) — Distrustful clients: Sections 2–3 separate access-pattern privacy from integrity in the malicious multi-client setting. Security caveats: The malicious-server definition shows why ordinary Path ORAM alone does not provide freshness or completeness. (Catalog CL4519; Crossref checked 2026-12-12.)
 - **Distrustful clients.** Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47. [doi:10.3233/jcs-171030](https://doi.org/10.3233/jcs-171030) — Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize. (Catalog CL4533; Crossref checked 2026-12-12.)
@@ -320,12 +337,21 @@ code runs:
   tab switching works, a Path READ renders the tree, the comparison and
   skipped-probe controls run end-to-end, and a multi-client baseline run verifies
   against its retained mirror.
+- **Challenge** — every schedule rule with its own message and order, the
+  one-call limit, the end of a game at the first broken rule, a fresh crypto
+  bit per game, the worked program winning both worlds while its control and
+  Path ORAM stay at one half, the real Path ORAM trace (one read and one write of
+  the same root-to-leaf path per block read, no setup traffic), and every result
+  text. `src/python-kit.test.ts` checks that the take-home kit ships the page's
+  starter, worked programs, limits and messages, and runs the kit's own tests
+  (game rules, the separate-process runner, the time limit and `run_game.py`)
+  when Python 3.10 or newer is installed.
 
 ```bash
 npm run typecheck   # tsc --noEmit over src + tests
-npm test            # vitest run (129 tests)
-npm run test:mutation # clean baseline, then all 27 mutations caught (5 Challenge, 12 hierarchy, 10 multi-client)
-npm run test:a11y   # Playwright: 50 claim, Challenge, reading, border and axe tests
+npm test            # vitest run (142 tests, including the Python kit's 25 when python3 is installed)
+npm run test:mutation # clean baseline, then all 39 mutations caught (17 Challenge, 12 hierarchy, 10 multi-client)
+npm run test:a11y   # Playwright: 57 claim, Challenge, reading, border and axe tests
 npm run test:workflow
 npm run test:coverage
 ```

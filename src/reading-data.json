@@ -2,7 +2,7 @@
   "papers": {
     "path": {
       "doi": "10.1145/3177872",
-      "cite": "Emil Stefanov, Marten Van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26",
+      "cite": "Emil Stefanov, Marten van Dijk, Elaine Shi, T.-H. Hubert Chan, Christopher Fletcher, Ling Ren, Xiangyao Yu and Srinivas Devadas, “Path ORAM: An Extremely Simple Oblivious RAM Protocol,” Journal of the ACM, vol. 65, no. 4, 2018, pp. 1–26",
       "short": "Stefanov et al. (2018)",
       "library": "CL266",
       "checkedUtc": "2026-12-12"
@@ -52,8 +52,8 @@
       { "paper": "group", "why": "Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize." }
     ],
     "challenge": [
-      { "paper": "path", "why": "The remapping invariant explains why equal-length logical schedules produce server paths whose distribution does not reveal the hidden schedule." },
-      { "paper": "origin", "why": "Use the paper’s access-pattern definition to distinguish the direct-address positive control from the ORAM experiment." }
+      { "paper": "path", "why": "Read how one access reads the path to the block’s leaf and then moves the block to a new random leaf. This is why, in the Path ORAM game, the paths do not depend on which blocks you read." },
+      { "paper": "origin", "why": "Its abstract defines an oblivious machine: the sequence of memory locations it accesses is the same for any two inputs with the same running time. This is why both of your schedules must have the same length." }
     ],
     "caveats": [
       { "paper": "path", "why": "Theorem 1 is for a stated bucket size and finite-stash setting; it must not be transferred to this unbounded-stash bucket-size-four demonstration." },

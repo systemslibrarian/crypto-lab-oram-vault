@@ -14,6 +14,14 @@ export interface OramChallengeView {
 
 export type PathRunner = (schedule: readonly number[]) => Promise<readonly TraceEvent[]>;
 
+/** The refusal texts. The Python kit (python/labkit/game.py) uses the same words. */
+export const NOT_RECORD = 'oracle.challenge expects one dict: {"left": [...], "right": [...]}.';
+export const ONLY_KEYS = 'oracle.challenge expects a dict with exactly two keys, "left" and "right".';
+export const ONE_CALL = 'This game allows one challenge call.';
+export const ANSWER = 'adversary(oracle) must return the integer 0 or 1.';
+export const MAX_READS = 6;
+export const BLOCKS = 16;
+
 function isolatedPathRunner(schedule: readonly number[]): Promise<readonly TraceEvent[]> {
   const worker = new Worker(new URL('./oram-worker.ts', import.meta.url), { type: 'module' });
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -34,19 +42,19 @@ function isolatedPathRunner(schedule: readonly number[]): Promise<readonly Trace
 
 function parseSchedules(raw: unknown): { left: number[]; right: number[] } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new TypeError('challenge expects a record with left and right schedules.');
+    throw new TypeError(NOT_RECORD);
   }
   const record = raw as Record<string, unknown>;
   const keys = Object.keys(record).sort();
   if (keys.length !== 2 || keys[0] !== 'left' || keys[1] !== 'right') {
-    throw new TypeError('challenge expects only left and right schedules.');
+    throw new TypeError(ONLY_KEYS);
   }
   const read = (name: 'left' | 'right'): number[] => {
     const value = record[name];
-    if (!Array.isArray(value) || value.length < 1 || value.length > 6) {
+    if (!Array.isArray(value) || value.length < 1 || value.length > MAX_READS) {
       throw new RangeError(`${name} must contain 1 through 6 block ids.`);
     }
-    if (!value.every((entry) => Number.isSafeInteger(entry) && entry >= 0 && entry <= 15)) {
+    if (!value.every((entry) => Number.isSafeInteger(entry) && entry >= 0 && entry < BLOCKS)) {
       throw new RangeError(`${name} block ids must be integers from 0 through 15.`);
     }
     return [...value] as number[];
@@ -95,9 +103,14 @@ export function fixtureTrace(
   });
 }
 
+/** The result line after a game. The Python kit writes the same words. */
+export function outcomeDetail(bit: 0 | 1, guess: 0 | 1): string {
+  return `You guessed ${guess}. The game ran schedule ${bit}, the ${bit === 1 ? 'right' : 'left'} schedule.`;
+}
+
 function readGuess(raw: unknown): 0 | 1 {
   if (raw === 0 || raw === 1) return raw;
-  throw new TypeError('adversary(oracle) must return the integer 0 or 1.');
+  throw new TypeError(ANSWER);
 }
 
 export function createOramChallenge(
@@ -126,7 +139,7 @@ export function createOramChallenge(
     oracles: Object.freeze({
       challenge: async (argument: unknown) => {
         checkOpen();
-        if (queried) return fail(new Error('This game allows one challenge call.'));
+        if (queried) return fail(new Error(ONE_CALL));
         queried = true;
         let schedules: { left: number[]; right: number[] };
         try {
@@ -143,8 +156,8 @@ export function createOramChallenge(
         }
         transcript.push({
           method: 'challenge',
-          input: 'two public, distinct, equal-length logical read schedules',
-          output: `${events.length} server-visible read/write events with physical bucket ids`,
+          input: 'two different read schedules of the same length',
+          output: `${events.length} read and write events with bucket ids`,
         });
         return structuredClone({ mode, events }) as unknown as WireValue;
       },
@@ -157,7 +170,7 @@ export function createOramChallenge(
       return {
         won: guess === bit,
         title: guess === bit ? 'Correct hidden schedule' : 'Incorrect hidden schedule',
-        detail: `Your guess was ${guess}; schedule ${bit} was executed.`,
+        detail: outcomeDetail(bit, guess),
         queries: transcript.map((entry) => ({ ...entry })),
         distinguishing: { bit, guess },
         record: { mode },

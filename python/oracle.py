@@ -1,11 +1,20 @@
-"""Public constructor and shared fixture adapter."""
+"""The two exercises of the page, for the take-home kit.
 
-from labkit.game import ORAMGame, fixture_view
+    plain  the page's "Encrypted storage without ORAM"
+    path   the page's "Path ORAM"
+"""
+
+from labkit.game import EXERCISES, GameError, ORAMGame, Outcome, fixture_view
 
 
-def create_game(mode="path", randbelow=None, bit=None):
-    """Create one fresh direct-address or Path ORAM distinguishing game."""
-    return ORAMGame(mode, randbelow=randbelow, bit=bit)
+def create_game(exercise="path", randbelow=None, bit=None):
+    """Create one fresh game with a new secret bit (and a new vault for path)."""
+    return ORAMGame(exercise, randbelow=randbelow, bit=bit)
 
 
-__all__ = ["create_game", "fixture_view"]
+def finish(game, answer):
+    """Score one answer; the result has won, title and detail."""
+    return game.finish(answer)
+
+
+__all__ = ["EXERCISES", "GameError", "Outcome", "create_game", "finish", "fixture_view"]

@@ -65,6 +65,10 @@ test.describe.serial('shared Python Challenge', () => {
       ),
     ).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'oram-vault-python-kit.zip');
+    await expect(page.locator('#student-exercise option')).toHaveText(['Encrypted storage without ORAM', 'Path ORAM']);
+    await expect(page.locator('#challenge')).toContainText('more than 4 seconds ends the batch with an error');
+    // Code fonts such as Cascadia Code would otherwise draw -> and >= as one sign.
+    await expect(page.locator('#student-code')).toHaveCSS('font-variant-ligatures', 'none');
     expect(pythonRequests).toEqual([]);
   });
 
@@ -79,6 +83,51 @@ test.describe.serial('shared Python Challenge', () => {
     const wins = await runBatch(page, 24);
     expect(wins).toBeGreaterThanOrEqual(4);
     expect(wins).toBeLessThanOrEqual(20);
+  });
+
+  test('the direct-address idea and a leaf guess stay near one half on the real Path worker', async ({ page }) => {
+    // The program first checks that every event is a root-to-leaf path that is read and then written back.
+    const leafGuess = `def adversary(oracle) -> int:
+    view = oracle.challenge({"left": [0, 0, 3], "right": [15, 7, 3]})
+    events = view["events"]
+    if view["mode"] != "path" or len(events) != 6:
+        raise ValueError("wrong shape")
+    for i in range(0, 6, 2):
+        read, write = events[i], events[i + 1]
+        leaf = read["bucket_ids"][-1] - 15
+        path = [(1 << level) - 1 + (leaf >> (4 - level)) for level in range(5)]
+        if (read["operation"], write["operation"]) != ("read", "write") or read["bucket_ids"] != path or write["bucket_ids"] != path:
+            raise ValueError("not a path")
+    return 1 if events[0]["bucket_ids"][-1] >= 23 else 0
+`;
+    await enter(page);
+    await select(page, 'path');
+    // Each guess is right with chance 1/2, so 24 games give 4 to 20 wins except with chance 3e-4.
+    for (const source of [PLAIN_SOLUTION, leafGuess]) {
+      await page.locator('#student-code').fill(source);
+      const wins = await runBatch(page, 24);
+      expect(wins).toBeGreaterThanOrEqual(4);
+      expect(wins).toBeLessThanOrEqual(20);
+    }
+  });
+
+  test('Python tuples, whole floats and True reach the game as in the kit, and a caught refusal still ends the game', async ({ page }) => {
+    await enter(page);
+    await select(page, 'plain');
+    await page.locator('#student-code').fill(
+      'def adversary(oracle) -> int:\n    view = oracle.challenge({"left": (0.0,), "right": (15.0,)})\n    return view["events"][0]["bucket_ids"] == [15]\n',
+    );
+    expect(await runBatch(page, 10)).toBe(10);
+    await page.locator('#student-code').fill(
+      'def adversary(oracle) -> int:\n    try:\n        oracle.challenge({"left": [0], "right": [0]})\n    except Exception:\n        pass\n    return 0\n',
+    );
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+    await expect(page.locator('#student-state')).toContainText('left and right schedules must be distinct.');
+    await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    oracle.challenge([0], [15])\n    return 0\n');
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+    await expect(page.locator('#student-state')).toContainText('oracle.challenge expects one dict');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicate runs are ignored', async ({ page }) => {
