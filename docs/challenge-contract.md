@@ -25,8 +25,9 @@ independent uniform leaf, and each read moves the block to a new uniform leaf.
 The view therefore has the same distribution in both worlds, and every program
 that decides from the view succeeds with probability exactly 1/2 (signed
 advantage 0). The worked program tries the direct-address idea on Path ORAM (it
-guesses from the leaf of the first read) and stays at 1/2; so does the `plain`
-worked program, because the first bucket of every path is the root, bucket 0.
+guesses from the leaf of the first read) and has expected success 1/2. The
+`plain` worked program has the same expectation because the first bucket
+of every path is the root, bucket 0. A measured batch can differ from 1/2.
 
 The panel reports the measured success rate, the Wilson 95% interval, and
 `2p - 1` with the transformed interval.

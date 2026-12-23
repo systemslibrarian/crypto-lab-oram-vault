@@ -5,6 +5,11 @@ or newer and nothing else.
 
 ## Start here
 
+Run only your own or trusted Python files. The native kit runs them with your
+local account’s permissions, including access to files and the network
+available to that account.
+
+
 ```bash
 python run_game.py starters/adversary.py --mode plain --trials 10
 ```

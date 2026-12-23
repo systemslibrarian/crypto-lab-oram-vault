@@ -87,7 +87,7 @@ npm run dev
 5. **Costs and When to Use** — bandwidth overhead table, use-case guide, research-system distinctions, cross-links to related labs
 6. **Path vs. Hierarchy** — one workload executed by both implementations; current-run output verification, fixed all-level probes, fresh HMAC-key rebuilds, measured binary-carry spikes, client/server-state comparison and an executable skipped-probe depth leak. Traffic rows exclude initialization and the final check, which rereads all 16 blocks in each vault.
 7. **Distrustful Clients** — three clients with different rights over one encrypted store; the honest baseline with every release and every refusal derived from live protocol state, the executable failure of sharing single-client ORAM state, a client-plus-server collusion attack on obliviousness with a measured rate, and twelve negative controls including stale state, wrong client, wrong entry, replay, rollback, tampering and a concurrent write
-8. **Challenge** — write `def adversary(oracle) -> int:` in Python, choose two different read schedules of the same length, and guess which one ran: first on encrypted storage without ORAM (the first read shows the block id, so a program wins every game), then on the isolated Path ORAM (every program stays at success 1/2)
+8. **Challenge** — write `def adversary(oracle) -> int:` in Python, choose two different read schedules of the same length, and guess which one ran: first on encrypted storage without ORAM (the first read shows the block id, so a program wins every game), then on the isolated Path ORAM (the model predicts success probability 1/2, with variation in finite batches)
 
 The Path-based exhibits share one server tree. When an exhibit replaces that tree, the Tree, Walkthrough and live sample panels retire any views of the old tree and ask you to initialize again. Switching tabs alone preserves the current tree.
 
@@ -98,18 +98,21 @@ different schedules of the same length (1 to 6 block ids from 0 to 15). A fresh
 secret bit picks one; the program sees only the read and write events with
 their bucket ids, and returns 0 (left) or 1 (right). A game is won when the
 guess equals the bit. Without ORAM each event names the block's location, and
-the worked program wins every game; its control (a constant guess) wins half.
-With Path ORAM each event is a root-to-leaf path to a random leaf, so the view
-is the same in both worlds: the worked program, the same idea tried on Path
-ORAM, wins half of the games, and so does every other program. Each game may
-take 4 seconds; a broken rule ends the batch as an error. Details and the
+the worked program wins every game. Its constant-guess control has a win
+probability of one half in each game. In the Path ORAM classroom model the
+two schedules give the same distribution of displayed paths, so the worked
+program also has a win probability of one half. A finite batch can finish
+above or below that expectation. Each game may take 4 seconds. A broken rule
+ends the batch as an error. Details and the
 reasoning are in `docs/challenge-contract.md`.
 
 The Challenge uses a separate module Worker and cannot replace that shared
 lesson tree. Download `oram-vault-python-kit.zip` from the panel for the same
 game in Python: `run_game.py` runs a program in a separate process with an
 oracle that offers only `challenge`, with the page's rules, messages and time
-limit. From a source checkout, the kit lives in `python/` and runs with
+limit. Run only your own or trusted Python files. The native kit runs them
+with your local account’s permissions, including access to files and the
+network available to that account. From a source checkout, the kit lives in `python/` and runs with
 `python3 python/run_game.py ...` or `python3 -m unittest discover -s python/tests`
 (npm test runs these too).
 

@@ -52,7 +52,7 @@ function exercise(mode: OramChallengeMode): StudentExercise<0 | 1> {
     metric: {
       kind: 'distinguishing',
       explanation:
-        'Success rate is the share of games in which your guess was right. Signed advantage is 2 × success rate − 1: 0 means no better than tossing a coin, 1 means always right. The Wilson interval shows how far the result can move by chance.',
+        'Success rate is the share of games in which your guess was right. Signed advantage is 2 × success rate − 1: 0 means no better than tossing a coin, 1 means always right. The Wilson interval estimates the underlying win probability from the sampled games.',
     },
     card: withReading('challenge', {
       construction: plain
@@ -77,10 +77,10 @@ function exercise(mode: OramChallengeMode): StudentExercise<0 | 1> {
       title: plain ? 'Read the location of the first access' : 'Try the same idea on Path ORAM',
       prediction: plain
         ? 'Success rate 100% (exactly 1) and signed advantage 1.'
-        : 'Success rate 50% (exactly 1/2) and signed advantage 0. No program can do better from these events.',
+        : 'Expected success rate 50% and expected signed advantage 0 in this game. A finite batch can finish above or below 50%.',
       explanation: plain
         ? 'Without ORAM, the first read event shows the location of the first block that was read. With the schedules [0] and [15], location 15 means that the right schedule ran, so every guess is right. Path ORAM changes this: the server never sees a block id, only the path to a leaf, and that leaf was chosen at random.'
-        : 'Path ORAM reads the path to the leaf that the position map gives for the block. Every block starts on a random leaf, and after each read it moves to a new random leaf. So for any two schedules of the same length, the server sees random paths that do not depend on which blocks you chose. This program reads a leaf and still wins only half of the games, like a coin toss. This holds in the game’s model only: Path ORAM does not hide how many reads there are, or when they happen.',
+        : 'Path ORAM reads the path to the leaf that the position map gives for the block. Every block starts on a random leaf, and after each read it moves to a new random leaf. So for any two schedules of the same length, the server sees random paths that do not depend on which blocks you chose. For this worked program, the expected fraction of wins is one half, like a series of fair coin tosses. Your measured fraction varies from batch to batch. This holds in the game’s model only: Path ORAM does not hide how many reads there are, or when they happen.',
     },
     createGame: () => createOramChallenge(mode),
   };
@@ -126,5 +126,18 @@ export function mountOramChallenge(panel: HTMLElement): void {
     maxTrials: 100,
     pythonKit: { href: 'oram-vault-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'oram-vault-distinguishing-experiment.json',
+    onMount: (mounted) => {
+      const download = mounted.querySelector('#student-python-kit')
+      if (!download) return
+      const notice = document.createElement('p')
+      notice.id = 'student-native-kit-notice'
+      notice.className = 'field-hint'
+      notice.textContent = 'Native Python kit: Run only your own or trusted Python files. The kit runs them with your local account’s permissions.'
+      download.before(notice)
+      mounted.querySelectorAll('#student-python-kit a, #student-python-fallback a').forEach(link => {
+        const descriptions = link.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []
+        link.setAttribute('aria-describedby', [...descriptions, notice.id].join(' '))
+      })
+    },
   });
 }
