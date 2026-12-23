@@ -206,7 +206,7 @@ test('multiline entry is refused without silently changing the draft or stored v
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute('aria-invalid', 'true');
   await expect(field).toHaveAccessibleDescription(/Remove the line break before writing/);
-  await expect(counts).toHaveText(before);
+  await expect(counts).toHaveText(before, { useInnerText: true });
 
   await page.locator('#readBlockBtn').click();
   await expect(status).toContainText('READ(block 5) = "block-5"', READY);
