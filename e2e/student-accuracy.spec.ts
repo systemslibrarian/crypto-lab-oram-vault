@@ -191,6 +191,37 @@ test('overlong text is refused without truncating the entry or accessing the vau
   expect(scan.violations).toEqual([]);
 });
 
+test('multiline entry is refused without silently changing the draft or stored value', async ({ page }) => {
+  await initializeTree(page);
+  const field = page.locator('#blockValueInput');
+  const status = page.locator('#treeStatus');
+  const counts = page.locator('#treeStats');
+  const before = await counts.innerText();
+
+  await field.fill('');
+  await page.keyboard.insertText('Line one\nLine two');
+  await expect(field).toHaveValue('Line one\nLine two');
+  await page.locator('#writeBlockBtn').press('Enter');
+  await expect(field).toHaveValue('Line one\nLine two');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription(/Remove the line break before writing/);
+  await expect(counts).toHaveText(before);
+
+  await page.locator('#readBlockBtn').click();
+  await expect(status).toContainText('READ(block 5) = "block-5"', READY);
+  await field.fill('Library café 📚');
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#writeBlockBtn').click();
+  await expect(status).toContainText('WRITE(block 5 = "Library café 📚")', READY);
+  await page.locator('#readBlockBtn').click();
+  await expect(status).toContainText('READ(block 5) = "Library café 📚"', READY);
+
+  const scan = await new AxeBuilder({ page }).include('#ex1 .input-row').include('#treeStatus')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('tree reinitialization withdraws old results and disables access until setup succeeds', async ({ page }) => {
   await initializeTree(page);
   const status = page.locator('#treeStatus');

@@ -554,7 +554,7 @@ table.costs tr:hover td { background: var(--bg3); }
 .input-row label { font-size: 0.85rem; color: var(--text2); }
 
 .input-row input[type=number],
-.input-row input[type=text] {
+.input-row textarea {
   width: 5rem;
   padding: 0.35rem 0.5rem;
   background: var(--bg3);
@@ -563,6 +563,10 @@ table.costs tr:hover td { background: var(--bg3); }
   color: var(--text);
   font-family: var(--mono);
   font-size: 0.88rem;
+}
+
+.input-row textarea {
+  resize: vertical;
 }
 
 /* ===== Stash display ===== */

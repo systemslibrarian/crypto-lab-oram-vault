@@ -94,6 +94,9 @@ function cryptoRandInt(max: number): number {
 }
 
 function textToBytes(s: string): Uint8Array {
+  if (/[\r\n]/.test(s)) {
+    throw new RangeError('Block text must be one line. Remove the line break before writing.');
+  }
   if (s.endsWith('\0')) {
     throw new RangeError(
       'Block text may not end with U+0000 because the fixed-size block uses zero padding.',
@@ -266,14 +269,14 @@ function exhibit1(): string {
     <input type="number" id="blockIdInput" min="0" max="${N - 1}" value="5"
            inputmode="numeric" aria-label="Block ID (0 to ${N - 1})" aria-describedby="blockIdHelp" />
     <label for="blockValueInput">Value (≤32 UTF-8 bytes)</label>
-    <input type="text" id="blockValueInput" value="SECRET"
-           aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp" />
+    <textarea id="blockValueInput" rows="1"
+              aria-label="Value to write (up to 32 UTF-8 bytes)" aria-describedby="blockValueHelp">SECRET</textarea>
     <button class="btn accent" id="writeBlockBtn" disabled aria-disabled="true">Write</button>
     <button class="btn" id="readBlockBtn" disabled aria-disabled="true">Read</button>
   </div>
   <p class="section-note" id="blockIdHelp">Enter the block ID using digits 0–9.</p>
   <span id="blockIdError" hidden></span>
-  <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
+  <p class="section-note" id="blockValueHelp">Use one line of up to 32 UTF-8 bytes. Longer values are refused before any block access. A line break stays visible in the draft and must be removed before writing. Blank text is valid and appears as <code>""</code> in the result. Typing <code>(empty)</code> stores those seven characters.</p>
   <span id="blockValueError" hidden></span>
 
   <div role="status" aria-live="polite" class="status-bar" id="treeStatus">Click "Initialize ORAM" to begin.</div>
@@ -1219,7 +1222,7 @@ async function writeCustomBlock(): Promise<void> {
   stopAutoRun();
   const blockId = readBlockIdInput();
   if (blockId === null) return;
-  const input = $('blockValueInput') as HTMLInputElement;
+  const input = $('blockValueInput') as HTMLTextAreaElement;
   const value = input.value;
   let bytes: Uint8Array;
   try {
@@ -2225,7 +2228,7 @@ function wireButtons(): void {
     error.textContent = '';
   });
   $('blockValueInput').addEventListener('input', () => {
-    const input = $('blockValueInput') as HTMLInputElement;
+    const input = $('blockValueInput') as HTMLTextAreaElement;
     if (!input.hasAttribute('aria-invalid')) return;
     const error = $('blockValueError');
     const status = $('treeStatus');
