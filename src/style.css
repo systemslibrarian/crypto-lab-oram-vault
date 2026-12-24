@@ -82,25 +82,6 @@ body {
   line-height: 1.6;
 }
 
-/* ===== Skip link ===== */
-.skip-link {
-  position: absolute;
-  top: -3rem;
-  left: 0.5rem;
-  background: var(--client);
-  color: #000;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius);
-  font-weight: 700;
-  z-index: 1000;
-  text-decoration: none;
-  transition: top 0.15s;
-}
-.skip-link:focus { top: 0.5rem; }
-/* The light theme darkens --client to #006a94, where black ink is only 3.49:1
-   (fails WCAG 1.4.3). White on that same fill is 6.02:1. */
-[data-theme="light"] .skip-link { color: #fff; }
-
 /* ===== Focus styles (keyboard navigation) ===== */
 :focus-visible {
   outline: 2px solid var(--client);

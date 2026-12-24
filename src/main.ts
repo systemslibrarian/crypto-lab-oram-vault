@@ -130,7 +130,7 @@ function stopAutoRun(): void {
 function buildShell(): void {
   const app = document.getElementById('app')!;
   app.innerHTML = `
-<main id="main-content">
+<main id="main-content" tabindex="-1">
   <header class="cl-hero">
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">ORAM Vault</h1>

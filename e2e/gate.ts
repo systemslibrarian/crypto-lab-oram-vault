@@ -391,10 +391,16 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await scanAt('first paint');
 
-  await page.locator('a.cl-skip-link').focus();
-  await scanAt('shared skip link focused');
-  await page.locator('a.skip-link').focus();
-  await scanAt('lab skip link focused');
+  const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
+  await expect(skip).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await scanAt('skip link focused');
+  await page.keyboard.press('Enter');
+  const main = page.locator('#main-content');
+  await expect(main).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(main.locator(':focus')).toHaveCount(1);
 
   // ── Exhibit 1: replay the medical scenario through a live ORAM ────────────
   await page.locator('#replayBtn').click(HEAVY);
