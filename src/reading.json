@@ -38,5 +38,29 @@
     "catalogId": "CL4533",
     "checkedUtc": "2026-12-12",
     "note": "Distrustful clients: Sections 2–4 define group access control and the stronger outsourced-records setting that the lab’s toy controls do not claim to realize."
+  },
+  {
+    "label": "Path versus hierarchy",
+    "citation": "Brett Hemenway Falk, Daniel Noble and Rafail Ostrovsky, “Alibi: A Flaw in Cuckoo-Hashing Based Hierarchical ORAM Schemes and a Solution,” Advances in Cryptology – EUROCRYPT 2021, Lecture Notes in Computer Science, 2021, pp. 338–369.",
+    "doi": "10.1007/978-3-030-77883-5_12",
+    "catalogId": "CL503",
+    "checkedUtc": "2026-12-24",
+    "note": "Path versus hierarchy: Identifies a flaw in cuckoo-hashing-based hierarchical ORAM schemes and gives a solution; the Path versus hierarchy exhibit adapts this paper’s generic hierarchy and states that, having no cuckoo or combined stash, it does not reproduce the combined-stash attack."
+  },
+  {
+    "label": "Distrustful clients",
+    "citation": "Michael Backes, Amir Herzberg, Aniket Kate and Ivan Pryvalov, “Anonymous RAM,” Computer Security – ESORICS 2016, Lecture Notes in Computer Science, 2016, pp. 344–362.",
+    "doi": "10.1007/978-3-319-45744-4_17",
+    "catalogId": "EP2016-0678",
+    "checkedUtc": "2026-12-24",
+    "note": "Distrustful clients: Its section on seemingly natural but flawed approaches (section 3.1 in the full version, IACR ePrint 2016/678) is the source the Distrustful clients exhibit cites for why the shared-key deployment in its naive-sharing scenario fails."
+  },
+  {
+    "label": "Challenge",
+    "citation": "Pingchuan Ma, Zhibo Liu, Yuanyuan Yuan and Shuai Wang, “NeuralD: Detecting Indistinguishability Violations of Oblivious RAM With Neural Distinguishers,” IEEE Transactions on Information Forensics and Security, vol. 17, 2022, pp. 982–997.",
+    "doi": "10.1109/tifs.2022.3155274",
+    "catalogId": "CL26331",
+    "checkedUtc": "2026-12-24",
+    "note": "Challenge: Trains a neural distinguisher to decide whether a pair of ORAM inputs violates the stated obliviousness guarantee, a test for defects in ORAM implementations and designs; the Challenge asks the same question by hand, with two read schedules and a program that guesses from the traffic which one ran."
   }
 ]

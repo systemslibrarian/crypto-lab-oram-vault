@@ -23,16 +23,24 @@ function generatedBlock(text: string): string {
 }
 
 describe('Further reading data', () => {
-  it('pins the five verified DOI records in exhibit order', () => {
+  it('pins the eight verified DOI records, catalog IDs and check dates in order', () => {
     expect(READING_LIST.map((record) => record.doi)).toEqual([
       '10.1145/3177872',
       '10.1145/233551.233553',
       '10.1007/978-3-319-96881-0_18',
       '10.1007/978-3-319-61204-1_32',
       '10.3233/jcs-171030',
+      '10.1007/978-3-030-77883-5_12',
+      '10.1007/978-3-319-45744-4_17',
+      '10.1109/tifs.2022.3155274',
     ]);
-    expect(READING_LIST).toHaveLength(5);
-    expect(READING_LIST.map((record) => record.catalogId)).toEqual(['CL266', 'CL18631', 'CL4503', 'CL4519', 'CL4533']);
+    expect(READING_LIST).toHaveLength(8);
+    expect(READING_LIST.map((record) => record.catalogId)).toEqual([
+      'CL266', 'CL18631', 'CL4503', 'CL4519', 'CL4533', 'CL503', 'EP2016-0678', 'CL26331',
+    ]);
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual([
+      '2026-12-12', '2026-12-12', '2026-12-12', '2026-12-12', '2026-12-12', '2026-12-24', '2026-12-24', '2026-12-24',
+    ]);
   });
 
   it('names only real page or Challenge regions', () => {

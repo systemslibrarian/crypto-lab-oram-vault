@@ -1,6 +1,6 @@
 {
-  "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 12 December 2026 Crossref check already recorded in this repository; no new lookup was made.",
+  "checkedUtc": "2026-12-24",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citation and the 12 December 2026 Crossref check already recorded in this repository; no new lookup was made for those records. Records whose metadataSource is an OpenAlex address were added on 24 December 2026 from that OpenAlex lookup.",
   "records": [
     {
       "doi": "10.1145/3177872",
@@ -92,6 +92,53 @@
       "citation": "Matteo Maffei, Giulio Malavolta, Manuel Reinert and Dominique Schröder, “Group ORAM for privacy and access control in outsourced personal records,” Journal of Computer Security, vol. 27, no. 1, 2019, pp. 1–47.",
       "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/978-3-030-77883-5_12",
+      "title": "Alibi: A Flaw in Cuckoo-Hashing Based Hierarchical ORAM Schemes and a Solution",
+      "authors": [
+        "Brett Hemenway Falk",
+        "Daniel Noble",
+        "Rafail Ostrovsky"
+      ],
+      "year": 2021,
+      "venue": "Lecture Notes in Computer Science (Advances in Cryptology – EUROCRYPT 2021), pp. 338–369",
+      "catalogId": "CL503",
+      "citation": "Brett Hemenway Falk, Daniel Noble and Rafail Ostrovsky, “Alibi: A Flaw in Cuckoo-Hashing Based Hierarchical ORAM Schemes and a Solution,” Advances in Cryptology – EUROCRYPT 2021, Lecture Notes in Computer Science, 2021, pp. 338–369.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-77883-5_12"
+    },
+    {
+      "doi": "10.1007/978-3-319-45744-4_17",
+      "title": "Anonymous RAM",
+      "authors": [
+        "Michael Backes",
+        "Amir Herzberg",
+        "Aniket Kate",
+        "Ivan Pryvalov"
+      ],
+      "year": 2016,
+      "venue": "Lecture Notes in Computer Science (Computer Security – ESORICS 2016), pp. 344–362",
+      "catalogId": "EP2016-0678",
+      "citation": "Michael Backes, Amir Herzberg, Aniket Kate and Ivan Pryvalov, “Anonymous RAM,” Computer Security – ESORICS 2016, Lecture Notes in Computer Science, 2016, pp. 344–362.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-45744-4_17"
+    },
+    {
+      "doi": "10.1109/tifs.2022.3155274",
+      "title": "NeuralD: Detecting Indistinguishability Violations of Oblivious RAM With Neural Distinguishers",
+      "authors": [
+        "Pingchuan Ma",
+        "Zhibo Liu",
+        "Yuanyuan Yuan",
+        "Shuai Wang"
+      ],
+      "year": 2022,
+      "venue": "IEEE Transactions on Information Forensics and Security, vol. 17, pp. 982–997",
+      "catalogId": "CL26331",
+      "citation": "Pingchuan Ma, Zhibo Liu, Yuanyuan Yuan and Shuai Wang, “NeuralD: Detecting Indistinguishability Violations of Oblivious RAM With Neural Distinguishers,” IEEE Transactions on Information Forensics and Security, vol. 17, 2022, pp. 982–997.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/tifs.2022.3155274"
     }
   ]
 }
