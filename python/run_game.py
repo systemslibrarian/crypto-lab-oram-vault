@@ -8,9 +8,10 @@
 --mode plain is the page's "Encrypted storage without ORAM".
 --mode path (the default) is the page's "Path ORAM".
 
-As on the page, your program runs in a separate Python process. It gets an
-`oracle` with one method, challenge, and nothing else: the secret bit and the
-position map stay in this process. Each game may take at most 4 seconds.
+Your program runs in a separate Python process. The runner holds the game state
+and exposes the classroom oracle. The selected file keeps your local account's
+file and network permissions. Run only your own or trusted Python files.
+Each game may take at most 4 seconds.
 The first broken rule ends the game and the whole batch, even when your program
 catches the error, and it is never counted as a loss.
 """

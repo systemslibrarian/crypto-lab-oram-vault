@@ -86,9 +86,9 @@ python run_game.py solutions/path_leaf_guess.py --mode path --trials 1000
   ORAM. It wins every game.
 - `solutions/path_leaf_guess.py`: the page's worked program for Path ORAM: the
   same idea, tried on Path ORAM. It wins about half of the games.
-- `run_game.py`: plays fresh games. Your program runs in a separate Python
-  process and gets an oracle with the method `challenge` and nothing else, as
-  on the page.
+- `run_game.py`: plays fresh games. The runner holds the game state and exposes the
+  classroom oracle to a separate Python process. The selected file keeps your local
+  account’s file and network permissions. Run only your own or trusted Python files.
 - `oracle.py` and `labkit/game.py`: the game, with the page's rules and words.
 - `labkit/helpers.py`: the page's helpers `hex`, `xor`, `blocks`, `concat`,
   `equal`, `complement` and `fill` (this game does not need them).
