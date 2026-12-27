@@ -312,6 +312,8 @@ function exhibit1(): string {
 }
 
 // ─── Exhibit 2 — Access Walkthrough ─────────────────────────────────────────
+const WALK_INITIAL_VALUE = 'HELLO, PATH ORAM!';
+const WALK_WRITE_VALUE = 'UPDATED PATH ORAM';
 const WALK_INITIAL_DETAILS = [
   'position[5] = ?',
   'position[5] ← new random leaf',
@@ -326,12 +328,12 @@ function exhibit2(): string {
   return `
 <section class="exhibit" id="ex2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
   <h2>Access Walkthrough</h2>
-  <p>Preview the first six steps of a single READ or WRITE. The last step runs the access and shows the server requests it recorded. Initialize first, then choose an operation.</p>
+  <p>Preview the first six steps of a single READ or WRITE. The last step runs the access and shows the server requests it recorded. Initialize first, then choose an operation. After writing, read block 5 to check the stored value.</p>
 
   <div class="btn-row">
     <button class="btn primary" id="walkInitBtn">Initialize ORAM</button>
     <button class="btn accent" id="walkReadBtn" disabled aria-disabled="true">READ block 5</button>
-    <button class="btn" id="walkWriteBtn" disabled aria-disabled="true">WRITE block 5 = "HELLO, PATH ORAM!"</button>
+    <button class="btn" id="walkWriteBtn" disabled aria-disabled="true">WRITE block 5 = ${JSON.stringify(WALK_WRITE_VALUE)}</button>
     <button class="btn" id="walkNextBtn" disabled aria-disabled="true">Next Step ▶</button>
   </div>
 
@@ -1288,11 +1290,10 @@ async function initWalk(): Promise<void> {
   $('walkStatus').textContent = 'Initializing…';
   try {
     const nextClient = await initializeORAM(N, Z);
-    const hello = textToBytes('HELLO, PATH ORAM!');
-    await write(nextClient, 5, hello);
+    await write(nextClient, 5, textToBytes(WALK_INITIAL_VALUE));
     if (nextClient.serverGeneration !== getServerGeneration()) throw new StaleVaultError();
     walkClient = nextClient;
-    $('walkStatus').textContent = 'Ready. Block 5 = "HELLO, PATH ORAM!". Pick READ or WRITE to start.';
+    $('walkStatus').textContent = `Ready. Block 5 = ${JSON.stringify(WALK_INITIAL_VALUE)}. Pick READ or WRITE to start.`;
     setDisabled('walkReadBtn', false);
     setDisabled('walkWriteBtn', false);
     setDisabled('walkNextBtn', true);
@@ -1396,7 +1397,7 @@ async function advanceWalkStep(): Promise<void> {
       if (walkOp === 'read') {
         $('stepDetail4').textContent = 'READ: stash[5] = data to be returned';
       } else {
-        $('stepDetail4').textContent = 'WRITE: stash[5] ← "HELLO, PATH ORAM!"';
+        $('stepDetail4').textContent = `WRITE: stash[5] ← ${JSON.stringify(WALK_WRITE_VALUE)}`;
       }
       $('walkStatus').textContent = `Step 5/7 preview: ${walkOp} block 5 in the client stash.`;
       break;
@@ -1423,9 +1424,9 @@ async function advanceWalkStep(): Promise<void> {
         if (walkOp === 'read') {
           resultData = await read(activeClient, 5);
         } else {
-          const hello = textToBytes('HELLO, PATH ORAM!');
-          await write(activeClient, 5, hello);
-          resultData = hello;
+          const updated = textToBytes(WALK_WRITE_VALUE);
+          await write(activeClient, 5, updated);
+          resultData = updated;
         }
         if (walkClient !== activeClient) throw new StaleVaultError();
         const after = getServerStats();
@@ -1446,8 +1447,8 @@ async function advanceWalkStep(): Promise<void> {
 
         const displayData = JSON.stringify(bytesToText(resultData));
         $('stepDetail6').textContent =
-          walkOp === 'read' ? `Returned: ${displayData}` : 'Written successfully.';
-        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : 'Block 5 written.'} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(activeClient, 5, walkOldLeaf, actualNewLeaf)}`;
+          walkOp === 'read' ? `Returned: ${displayData}` : `Written: ${displayData}`;
+        $('walkStatus').textContent = `Complete! ${walkOp === 'read' ? `Block 5 = ${displayData}` : `Block 5 written as ${displayData}.`} Its map entry is now leaf ${actualNewLeaf}. ${describePostAccessLocation(activeClient, 5, walkOldLeaf, actualNewLeaf)}`;
       } catch (e) {
         if (e instanceof StaleVaultError) {
           returnFocus = document.activeElement === next;

@@ -560,13 +560,25 @@ test('the walkthrough is inert before initialization and resets between runs', a
 
   await page.locator('#walkInitBtn').click();
   await expect(page.locator('#walkStatus')).toContainText('Ready.', READY);
+  await expect(page.locator('#walkStatus')).toContainText('Block 5 = "HELLO, PATH ORAM!"');
 
   await page.locator('#walkWriteBtn').click();
   await expect(page.locator('#walkSteps .step-item.active')).toHaveCount(1);
   await expect(page.locator('#walkSteps .step-item').nth(0)).toHaveClass(/active/);
+  for (let i = 0; i < 4; i++) await page.locator('#walkNextBtn').click();
+  await expect(page.locator('#stepDetail4')).toHaveText('WRITE: stash[5] ← "UPDATED PATH ORAM"');
+  await expect(page.locator('#walkServerLogLines')).toHaveText('(no current access yet)');
+  for (let i = 0; i < 2; i++) await page.locator('#walkNextBtn').click();
+  await expect(page.locator('#walkStatus')).toContainText('Block 5 written as "UPDATED PATH ORAM".', READY);
+  await expect(page.locator('#stepDetail6')).toHaveText('Written: "UPDATED PATH ORAM"');
+
+  await page.locator('#walkReadBtn').click();
   for (let i = 0; i < 6; i++) await page.locator('#walkNextBtn').click();
-  await expect(page.locator('#walkStatus')).toContainText('Block 5 written.', READY);
-  await expect(page.locator('#stepDetail6')).toHaveText('Written successfully.');
+  await expect(page.locator('#walkStatus')).toContainText('Block 5 = "UPDATED PATH ORAM"', READY);
+  await expect(page.locator('#stepDetail6')).toHaveText('Returned: "UPDATED PATH ORAM"');
+  const scan = await new AxeBuilder({ page }).include('#ex2')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 
   // Re-initializing wipes the trace rather than leaving the finished run on screen.
   await page.locator('#walkInitBtn').click();

@@ -76,7 +76,7 @@ npm run dev
 
 1. **Why Encryption Alone Isn't Enough** — the access-pattern attack, side-channel threat model, what ORAM prevents, and a one-click replay showing independent random paths while the access-count/timing cluster remains visible
 2. **Tree Visualization** — interactive binary tree showing equal-size encrypted blobs in the server view and real block IDs from the client's retained write-back record in the client view. The eviction explainer shows the actual bucket and the deepest eligible bucket. When a deeper eligible bucket is full, the block can occupy a shallower shared bucket or remain in the stash.
-3. **Access Walkthrough** — step-by-step trace of a single READ or WRITE: position-map lookup, re-randomization, path read, stash update, greedy eviction, write-back
+3. **Access Walkthrough** — step-by-step trace of a single READ or WRITE: position-map lookup, re-randomization, path read, stash update, greedy eviction, write-back. Initialize block 5 with `HELLO, PATH ORAM!`, write `UPDATED PATH ORAM`, then read the block to check the new value.
 4. **Adversary vs. Client** — side-by-side log of what the server observes (uniform random paths) vs. what the client actually did (specific block accesses)
 5. **Costs and When to Use** — bandwidth overhead table, use-case guide, research-system distinctions, cross-links to related labs
 6. **Path vs. Hierarchy** — one workload executed by both implementations; current-run output verification, fixed all-level probes, fresh HMAC-key rebuilds, measured binary-carry spikes, client/server-state comparison and an executable skipped-probe depth leak. Traffic rows exclude initialization and the final check, which rereads all 16 blocks in each vault.
