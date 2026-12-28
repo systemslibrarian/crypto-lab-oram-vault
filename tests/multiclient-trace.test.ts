@@ -148,7 +148,14 @@ describe('obliviousness once a client colludes with the server', () => {
   }, 60_000);
 
   it('beats a uniform guess by a margin no bias could explain', async () => {
-    const report = await runCollusion(12);
+    // TWENTY-FOUR TRIALS, SIZED FROM THE MEASURED CHANCE OF NO ONE-ENTRY SET.
+    // At twelve trials a run isolated no single entry about 0.21% of the time
+    // (0.211% exactly in the model; 165 of 68,000 real runs on Node 22.24.0
+    // and 24.24.0), and this test runs nine times per deploy, which is what
+    // failed deploy run 52280830379. At twenty-four trials a 10M-run model
+    // puts it at about 0.0014%. Both assertions below are unchanged: the
+    // claim is still that the set sometimes collapses to one entry outright.
+    const report = await runCollusion(24);
     // Guessing from the candidate set, versus guessing from all sixteen.
     expect(report.collusionRate).toBeGreaterThan(report.baselineRate * 3);
     // And at least sometimes the set collapses to one entry outright.
