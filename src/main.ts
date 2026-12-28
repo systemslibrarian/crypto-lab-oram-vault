@@ -455,12 +455,12 @@ function exhibit4(): string {
 
 Alternatives:
   PIR (Private Information Retrieval)
-  → Lower client storage, higher server CPU
-  → See crypto-lab-oblivious-shelf
+  → PIR hides the requested index under its protocol assumptions.
+  → Oblivious Shelf and Patron Shield illustrate two-server PIR.
 
   Differential Privacy
-  → Adds distributional noise; a different goal and guarantee
-  → See crypto-lab-patron-shield</div></div>
+  → Differential privacy limits how much one person’s data can change the distribution of a released analysis.
+  → DP Noise illustrates differentially private releases.</div></div>
     </div>
   </div>
 
@@ -472,7 +472,8 @@ Alternatives:
     <div class="crosslinks">
       <a class="crosslink" href="../crypto-lab-blind-oracle/">crypto-lab-blind-oracle — FHE oblivious computation</a>
       <a class="crosslink" href="../crypto-lab-oblivious-shelf/">crypto-lab-oblivious-shelf — PIR (2-server)</a>
-      <a class="crosslink" href="../crypto-lab-patron-shield/">crypto-lab-patron-shield — Differential privacy</a>
+      <a class="crosslink" href="../crypto-lab-patron-shield/">Patron Shield — two-server PIR for a library catalog</a>
+      <a class="crosslink" href="../crypto-lab-dp-noise/">DP Noise — differential privacy</a>
       <a class="crosslink" href="../crypto-lab-ot-gate/">crypto-lab-ot-gate — Oblivious transfer</a>
       <a class="crosslink" href="../crypto-lab-psi-gate/">crypto-lab-psi-gate — Private set intersection</a>
     </div>

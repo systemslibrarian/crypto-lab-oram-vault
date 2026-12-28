@@ -825,6 +825,14 @@ test('the costs table arithmetic matches the ORAM the demo actually runs', async
   await expect(page.locator('#ex4')).toContainText('comparing access sequences of equal length');
   await expect(page.locator('#ex4 #caveats')).toBeVisible();
   await expect(page.locator('#ex4CaveatsLink')).toHaveAttribute('href', '#caveats');
+  const related = page.locator('#ex4').getByRole('navigation', { name: 'Related crypto labs' });
+  await expect(related.getByRole('link', { name: /Patron Shield.*two-server PIR/i }))
+    .toHaveAttribute('href', '../crypto-lab-patron-shield/');
+  await expect(related.getByRole('link', { name: /DP Noise.*differential privacy/i }))
+    .toHaveAttribute('href', '../crypto-lab-dp-noise/');
+  const alternatives = page.locator('#ex4').getByRole('group', { name: 'When not to use ORAM' });
+  await expect(alternatives).toContainText('PIR hides the requested index under its protocol assumptions.');
+  await expect(alternatives).toContainText('Differential privacy limits how much one person’s data can change the distribution of a released analysis.');
 
   const { violations } = await new AxeBuilder({ page })
     .include('#ex4')
